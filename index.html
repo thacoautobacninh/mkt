@@ -965,7 +965,7 @@ function chu(n){n=Math.round(n);if(!n)return 'Không đồng';const d=['không',
   const parts=[];let m=n;while(m>0){parts.unshift(m%1000);m=Math.floor(m/1000)}
   const out=parts.map((p,j)=>p?(ba(p,parts.slice(0,j).some(x=>x))+' '+U[parts.length-1-j]).trim():'').filter(Boolean).join(', ');return out.charAt(0).toUpperCase()+out.slice(1)+' đồng'}
 document.addEventListener('input',e=>{const el=e.target;if(el.classList&&el.classList.contains('money')){el.value=money(num(el.value)).replace(/^0$/,'')}});
-function costForm(id){const d=$('#dlg2');d.style.width='min(680px,94vw)';const old=id?costs.find(x=>x.id===id):null,o=old||{},allowed=[...ALL.filter(b=>me.r==='admin'||myB().includes(b)||(old&&old.pb.some(x=>x.th===b))),'THACO AUTO'];
+function costForm(id){const d=$('#dlg2');d.style.width='min(680px,94vw)';const old=id?costs.find(x=>x.id===id):null,o=old||{},allowed=[...(me.r==='admin'||me.r==='marketing'?ALL:ALL.filter(b=>myB().includes(b)||(old&&old.pb.some(x=>x.th===b)))),'THACO AUTO'];
   let pb=old?old.pb.map(x=>({...x})):[{sr:SR[0],th:allowed[0]||ALL[0],tien:0}],it=old?old.items.map(x=>({...x})):[{nd:'',hm:HM[0],so:0}];
   const L=(l,h)=>`<label>${l}</label>${h}`,op=(a,v)=>a.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join(''),V=k=>esc(o[k]||''),tot=()=>it.reduce((a,x)=>a+(+x.so||0),0);
   d.innerHTML=`<h3 style="margin:0 0 6px">${old?'Sửa chi phí':'Nhập chi phí'}</h3>${old&&old.step>0?`<p class="legend" style="margin:0 0 6px">Đề nghị này đã được duyệt ${old.step} cấp. Sửa xong sẽ phải duyệt lại từ đầu.</p>`:''}<div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">
