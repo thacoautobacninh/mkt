@@ -1164,7 +1164,7 @@ function hdText(raw) {
 
   // ---- MST người bán: lấy MST đầu tiên sau nhãn bên bán, bỏ MST của THACO AUTO BẮC NINH (bên mua)
   // MST 10 số, MST chi nhánh 10-3 số, hoặc 12 số (mã định danh cá nhân của hộ kinh doanh)
-  const MSTV = /^[^0-9\n]{0,30}(\d{12}(?!\d)|(?:\d\s?){9}\d(?:\s*-\s*(?:\d\s?){2}\d)?)/;
+  const MSTV = /^[^0-9\n]{0,30}((?:\d[ \t]{0,2}){11}\d(?![ \t]{0,2}\d)|(?:\d[ \t]{0,2}){9}\d(?:\s*-\s*(?:\d[ \t]{0,2}){2}\d)?)/;
   const msts = all(/(ma\s*so\s*thue|tax\s*code|\bmst\b)/g, MSTV)
     .map(o => ({ at: o.at, v: o.v.replace(/\s/g, '') }))
     .filter(o => !o.v.startsWith(HD_BUYER));
