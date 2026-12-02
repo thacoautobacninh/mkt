@@ -1062,7 +1062,7 @@ function costForm(id){const d=$('#dlg2');d.style.width='min(680px,94vw)';const o
         st('Đang lưu ảnh…');const jpg=await imgJpeg(src,1800,0.8),r=await hdStore(dataBlob(jpg),'image/jpeg','hd');Object.assign(o2,r);o2.img={...r}}
       if(hd&&hd.tc)o2.tc=hd.tc;o2.x=x;hd=o2;hdNew=true;
       const FN=[['c_ncc',x.ten],['c_stk',x.stk],['c_nh',x.nh]].filter(([i,v])=>v&&$('#'+i)&&$('#'+i).value.trim()!==v),PV=FN.map(([i])=>[i,$('#'+i).value]);FN.forEach(([i,v])=>{$('#'+i).value=v});
-      hdFields();hdMsg();if(FN.length){const nm2={c_ncc:'nhà cung cấp',c_stk:'số tài khoản',c_nh:'ngân hàng'};hds.insertAdjacentHTML('beforeend',`<div class="legend" id="c_nccu" style="color:var(--ok,#0a7d32)">✓ Đã điền ${FN.map(([i])=>nm2[i]).join(', ')} theo hóa đơn.${PV.some(([,v])=>v.trim())?' <button class="btn" type="button" id="c_nccb">Hoàn tác</button>':''}</div>`);const ub=$('#c_nccb');if(ub)ub.onclick=()=>{PV.forEach(([i,v])=>{$('#'+i).value=v});$('#c_nccu').remove()}}const miss=HDK.filter(([k])=>!x[k]).map(([,l])=>l);if(miss.length)hds.insertAdjacentHTML('beforeend',okH('Chưa đọc được: '+miss.join(', ')+'. Hãy nhập tay vào ô tương ứng.',0))
+      hdFields();hdMsg();if(FN.length){const nm2={c_ncc:'nhà cung cấp',c_stk:'số tài khoản',c_nh:'ngân hàng'};hds.insertAdjacentHTML('beforeend',`<div class="legend" id="c_nccu" style="color:var(--ok,#0a7d32)">✓ Đã điền ${FN.map(([i])=>nm2[i]).join(', ')} theo hóa đơn.${PV.some(([,v])=>v.trim())?' <button class="btn" type="button" id="c_nccb">Hoàn tác</button>':''}</div>`);const ub=$('#c_nccb');if(ub)ub.onclick=()=>{PV.forEach(([i,v])=>{$('#'+i).value=v});$('#c_nccu').remove()}}const miss=HDK.filter(([k])=>!x[k]&&!(k==='thue'&&x.loai==='2')).map(([,l])=>l);if(miss.length)hds.insertAdjacentHTML('beforeend',okH('Chưa đọc được: '+miss.join(', ')+'. Hãy nhập tay vào ô tương ứng.',0))
     }catch(er){hds.innerHTML=okH('Không xử lý được file: '+esc(er&&er.message||String(er)),0);e.target.value=''}};
   const tcAdd=async(F,inp)=>{if(!F.length)return;const bad=F.filter(fl=>!/^image\//.test(fl.type)&&!/\.(png|jpe?g)$/i.test(fl.name||''));if(bad.length){$('#c_tcs').innerHTML=okH('Chỉ nhận ảnh JPG hoặc PNG: '+esc(bad.map(f=>f.name).join(', ')),0);if(inp)inp.value='';return}
     let n=0;const err=[];for(const fl of F){$('#c_tcs').innerHTML=`<div class="legend">⏳ Đang lưu ảnh ${++n}/${F.length}…</div>`;
@@ -1095,7 +1095,7 @@ function costForm(id){const d=$('#dlg2');d.style.width='min(680px,94vw)';const o
     const cid=old?old.id:costs[0].id;if(hdNew){const emp=!hd||(!hd.name&&!TCS(hd).length&&!(hd.uq&&hd.uq.on)&&!Object.entries(hd.x||{}).some(([k,v])=>k!=='src'&&v));{const keep=new Set(emp?[]:hdPaths(hd));hdGone(hdPaths(INV[cid]).filter(x=>!keep.has(x)))}if(emp)delete INV[cid];else INV[cid]=hd}
     f.m=+ng.slice(5,7);d.close();render()}}
 function approve(id){const c=costs.find(x=>x.id===id);if(c&&okA(c)&&c.step<chainOf(c).length){c.step++;render()}else toast('Phân bổ chưa đủ số tiền nên chưa duyệt được.')}
-function mstOk(m){m=String(m||'').replace(/\D/g,'');if(m.length!==10&&m.length!==13)return false;const w=[31,29,23,19,17,13,7,5,3];let t=0;for(let i=0;i<9;i++)t+=+m[i]*w[i];const c=10-(t%11);return c<10&&c===+m[9]}
+function mstOk(m){m=String(m||'').replace(/\D/g,'');if(m.length===12)return /^0\d{2}[0-9]\d{8}$/.test(m);if(m.length!==10&&m.length!==13)return false;const w=[31,29,23,19,17,13,7,5,3];let t=0;for(let i=0;i<9;i++)t+=+m[i]*w[i];const c=10-(t%11);return c<10&&c===+m[9]}
 /* ===== Hóa đơn chi phí: đọc dữ liệu, lưu file, in kèm ĐNTT ===== */
 /* ===== Đọc dữ liệu hóa đơn điện tử từ chữ (PDF hoặc ảnh đã nhận dạng) =====
    Trả về {mst, loai, kh, so, thue, tong}. Mẫu hóa đơn mỗi nhà cung cấp mỗi khác,
@@ -1149,7 +1149,8 @@ function hdText(raw) {
   if (so) x.so = so.v;
 
   // ---- MST người bán: lấy MST đầu tiên sau nhãn bên bán, bỏ MST của THACO AUTO BẮC NINH (bên mua)
-  const MSTV = /^[^0-9\n]{0,30}((?:\d\s?){9}\d(?:\s*-\s*(?:\d\s?){2}\d)?)/;
+  // MST 10 số, MST chi nhánh 10-3 số, hoặc 12 số (mã định danh cá nhân của hộ kinh doanh)
+  const MSTV = /^[^0-9\n]{0,30}(\d{12}(?!\d)|(?:\d\s?){9}\d(?:\s*-\s*(?:\d\s?){2}\d)?)/;
   const msts = all(/(ma\s*so\s*thue|tax\s*code|\bmst\b)/g, MSTV)
     .map(o => ({ at: o.at, v: o.v.replace(/\s/g, '') }))
     .filter(o => !o.v.startsWith(HD_BUYER));
@@ -1163,6 +1164,8 @@ function hdText(raw) {
   // ---- Tổng tiền thanh toán
   x.tong = lastOf([/tong\s*(cong\s*)?(so\s*)?tien\s*thanh\s*toan/g, /total\s*(payment|amount\s*payable|amount\s*due)/g, /tong\s*thanh\s*toan/g, /tong\s*cong\s*tien\s*hang\s*va\s*thue/g]);
   if (x.thue && x.tong && x.thue > x.tong) { const t = x.thue; x.thue = x.tong; x.tong = t; }
+  // Hóa đơn bán hàng (ký hiệu bắt đầu bằng 2) không có thuế GTGT
+  if (x.loai === '2' && !x.thue) x.thue = 0;
 
   // ---- Ngày hóa đơn: "Ngày (date) 01 tháng (month) 12 năm (year) 2026" hoặc "Ngày lập: 01/12/2026"
   const nd = /ngay\s*(?:\(\s*date\s*\))?\s*(\d{1,2})\s*thang\s*(?:\(\s*month\s*\))?\s*(\d{1,2})\s*nam\s*(?:\(\s*year\s*\))?\s*(\d{4})/.exec(L)
@@ -1188,7 +1191,7 @@ function hdText(raw) {
     const ten = TC.slice(st, tEnd).join('').replace(/\s+/g, ' ').replace(/^[\s:：-]+|[\s,;:-]+$/g, '');
     if (ten.length >= 3) x.ten = ten;
     const seg = LL.slice(st, en);
-    const sk = /(so\s*tai\s*khoan|so\s*tk|\bstk\b|account\s*(no|number))\s*\.?\s*(\(\s*account\s*no\.?\s*\))?\s*[:：]?\s*([0-9][0-9 .-]{4,30}[0-9])/.exec(seg);
+    const sk = /(so\s*tai\s*khoan|so\s*tk|\bstk\b|account\s*(no|number))\s*\.?\s*(\([^)\n]{0,24}\))?\s*[:：]?\s*([0-9][0-9 .-]{4,30}[0-9])/.exec(seg);
     if (sk) x.stk = sk[4].replace(/[\s.]/g, '');
     const nh = /(?:ngan\s*hang|\bbank\b)\s*(?:\(\s*bank\s*\))?\s*[:：]\s*/.exec(seg) || /(?:tai|mo\s*tai)\s+(?=ngan\s*hang)/.exec(seg);
     if (nh) {
