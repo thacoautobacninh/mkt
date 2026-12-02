@@ -1838,7 +1838,9 @@ function render(){srApply();{const ub=$('#uqb');if(ub){ub.style.display=me&&['ad
   $('#nav').innerHTML=NAV.filter(n=>can(n[0])).map(n=>`<button class="${view===n[0]?'on':''}" data-v="${n[0]}">${n[1]}${n[0]==='cskh'&&csSoon().length?` <span class="bdg">${csSoon().length}</span>`:''}</button>`).join('');
   $('#top').innerHTML=TOPS[view].map((t,i)=>`<button class="${tab===i?'on':''}" data-t="${i}">${t}</button>`).join('');
   $('#top').style.display=TOPS[view].length?'flex':'none';
+  const _sk=view+'|'+tab,_bd=$('#body'),_sc=[document.scrollingElement,_bd,_bd.parentElement,_bd.closest('main')].filter((x,i,A)=>x&&A.indexOf(x)===i),_sv=_sc.map(x=>[x.scrollTop,x.scrollLeft]),_wv=[..._bd.querySelectorAll('.wrap')].map(w=>[w.scrollTop,w.scrollLeft]),_same=window._lastSK===_sk;window._lastSK=_sk;
   $('#body').innerHTML=V[view]();
+  if(_same){const _rs=()=>{_sc.forEach((x,i)=>{if(x.scrollTop!==_sv[i][0])x.scrollTop=_sv[i][0];if(x.scrollLeft!==_sv[i][1])x.scrollLeft=_sv[i][1]});[..._bd.querySelectorAll('.wrap')].forEach((w,i)=>{const v=_wv[i];if(v){w.scrollTop=v[0];w.scrollLeft=v[1]}})};_rs();setTimeout(_rs,0);requestAnimationFrame(()=>requestAnimationFrame(_rs))}
   try{kbarDraw()}catch(e){}
   $('#where').textContent=NAV.find(n=>n[0]===view)[1];
   const q=$('#q');if(q)q.oninput=e=>{f.q=e.target.value;const p=e.target.selectionStart;render();const n=$('#q');n.focus();n.setSelectionRange(p,p)};
