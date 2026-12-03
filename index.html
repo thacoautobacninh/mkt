@@ -329,7 +329,7 @@ const TV=[];SRC.forEach(g=>g[2].split(';').forEach(n=>TV.push({u:'tv'+TV.length,
 TV.forEach(t=>{const p=t.ph;t.bs=/KIA[ -]+MAZDA|^Phòng KM|^KM /i.test(p)?['KIA','MAZDA']:/Peugeot/.test(p)?['PEUGEOT']:/Mazda/.test(p)?['MAZDA']:/BMW/.test(p)?['BMW']:[]});TV[0].bs=['KIA'];{const h=TV.find(t=>t.n==='Đinh Văn Hiếu');if(h)h.bs=['KIA','MAZDA','PEUGEOT']}
 const myB=()=>me.r==='sales'?((TV.find(t=>t.u===me.u)||{}).bs||[]):me.r==='marketing'||(me.r==='mgr'&&me.gd)?(me.bs||[]):ALL;
 let me=null;
-const can=k=>me&&(me.r==='admin'||me.r==='marketing'||(me.r==='sales'&&['cskh','leads','events','docs','policies'].includes(k))||(me.r==='mgr'&&['cskh','leads','events','team','docs','policies'].includes(k)));
+const can=k=>me&&(k==='task'?me.r==='admin':me.r==='admin'||me.r==='marketing'||(me.r==='sales'&&['cskh','leads','events','docs','policies'].includes(k))||(me.r==='mgr'&&['cskh','leads','events','team','docs','policies'].includes(k)));
 const vis=c=>me.r==='sales'?c.tv===me.u:me.r==='mgr'?scU(c.tv):true;
 const scT=t=>me&&me.r==='mgr'?(me.gd?(t.bs||[]).some(b=>(me.bs||[]).includes(b)):(t.sr===me.sr&&(!me.ph||t.ph===me.ph))):me&&me.r==='marketing'?(myB().some(b=>(t.bs||[]).includes(b))||LD.some(l=>l.tv===t.u&&myB().includes(l.th))):true,TVS=()=>TV.filter(scT),scU=u=>{const t=TV.find(x=>x.u===u);return !!t&&scT(t)};
 customers.forEach(c=>c.tv='tuvan1');[['KH001','tld','2015-11-22'],['KH002','sinh','1980-11-25'],['KH003','tld','2018-11-30'],['KH004','sinh','1990-11-21'],['KH005','sinh','1985-12-02']].forEach(([m,k,v])=>{const c=customers.find(x=>x.ma===m);if(c)c[k]=v});
@@ -2009,7 +2009,7 @@ function render(){srApply();{const ub=$('#uqb');if(ub){ub.style.display=me&&['ad
   $('#top').innerHTML=TOPS[view].map((t,i)=>`<button class="${tab===i?'on':''}" data-t="${i}">${t}</button>`).join('');
   $('#top').style.display=TOPS[view].length?'flex':'none';
   const _sk=view+'|'+tab,_bd=$('#body'),_sc=[document.scrollingElement,_bd,_bd.parentElement,_bd.closest('main')].filter((x,i,A)=>x&&A.indexOf(x)===i),_sv=_sc.map(x=>[x.scrollTop,x.scrollLeft]),_wv=[..._bd.querySelectorAll('.wrap')].map(w=>[w.scrollTop,w.scrollLeft]),_same=window._lastSK===_sk;window._lastSK=_sk;
-  $('#body').innerHTML=V[view]();
+  if(view==='task'&&!can('task'))view='cskh';$('#body').innerHTML=V[view]();
   if(_same){const _rs=()=>{_sc.forEach((x,i)=>{if(x.scrollTop!==_sv[i][0])x.scrollTop=_sv[i][0];if(x.scrollLeft!==_sv[i][1])x.scrollLeft=_sv[i][1]});[..._bd.querySelectorAll('.wrap')].forEach((w,i)=>{const v=_wv[i];if(v){w.scrollTop=v[0];w.scrollLeft=v[1]}})};_rs();setTimeout(_rs,0);requestAnimationFrame(()=>requestAnimationFrame(_rs))}
   try{kbarDraw()}catch(e){}
   $('#where').textContent=NAV.find(n=>n[0]===view)[1];
