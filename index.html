@@ -2347,6 +2347,8 @@ function tkDemoSeed(){if(TASKS.length)return;const U=u=>USERS.find(x=>x.u===u),d
   mk({ten:'Lên lịch đăng bài fanpage Peugeot tuần 2/12',nhan:['marketing2'],sr:'Võ Cường',th:'PEUGEOT',han:d(3),tt:'tralai',bl:[{u:'admin',t:'Trả lại: bổ sung bài về chính sách bán hàng tháng 12.',at:tkNow()}]});
   mk({ten:'Chăm sóc KHTT nhân dịp 22/12',nhan:['marketing3','marketing1'],sr:'',th:'THACO AUTO',han:d(19),tt:'moi',uu:'Thấp'})}
 
+// Data khách hàng từ 30/11/2026 trở về trước: chỉ Quản trị / Marketing xem
+const LD_CUT='2026-11-30',ldDay=l=>{const m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(l.t||'');return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):''},ldPre=l=>{const d=ldDay(l);return !!d&&d<=LD_CUT};
 /* ===== ĐỒNG BỘ DỮ LIỆU DÙNG CHUNG (chỉ chạy khi đã cấu hình Supabase) ===== */
 const DX0=JSON.parse(JSON.stringify(DX)),SEEDMEM={NCC:JSON.parse(JSON.stringify(NCC)),PL:JSON.parse(JSON.stringify(PL)),LP:JSON.parse(JSON.stringify(LIB.pol)),LD:JSON.parse(JSON.stringify(LIB.doc))};
 const SYN={on:0,pend:0,busy:0,pulling:0,t:null,poll:null,n:0,rev:0,warned:0},VER={},SN={};let lastKey=0;
@@ -2355,7 +2357,7 @@ const nk=()=>'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,9),p
 const tvEm=t=>t?((USERS.find(x=>x.u===t.u)||{}).email||t.em||''):'';
 const nccK=r=>'n_'+String((r[0]||'')+'|'+(r[1]||'')).toUpperCase().replace(/\s+/g,' ').trim(),libPost=()=>{libId=Math.max(libId,mxId(LIB.pol.concat(LIB.doc))+1)};
 const COLS={
- lead:{g:()=>LD,front:1,ex:['id'],meta:l=>{const t=tvOf(l.tv)||{};return {th:l.th?[l.th]:[],tv:l.tv||'',sr:t.sr||srN(l.dv),ph:t.ph||'',tn:t.n||'',em:tvEm(t)}},post:()=>LD.forEach((l,i)=>l.id=i)},
+ lead:{g:()=>LD,front:1,ex:['id'],meta:l=>{const t=tvOf(l.tv)||{};return {...(ldPre(l)?{old:'1'}:{}),th:l.th?[l.th]:[],tv:l.tv||'',sr:t.sr||srN(l.dv),ph:t.ph||'',tn:t.n||'',em:tvEm(t)}},post:()=>LD.forEach((l,i)=>l.id=i)},
  cust:{g:()=>customers,meta:c=>{const t=tvOf(c.tv)||{};return {th:c.th?[c.th]:[],tv:c.tv||'',sr:t.sr||c.sr||srN(c.dv),ph:t.ph||''}},uk:'ma',gen:a=>{let n=a.length+1;const s=new Set(a.map(x=>x.ma));while(s.has('KH'+padN(n,3)))n++;return 'KH'+padN(n,3)}},
  cost:{g:()=>costs,front:1,meta:c=>({th:[...new Set((c.pb||[]).map(x=>x.th).filter(Boolean))],srs:[...new Set((c.pb||[]).map(x=>srN(x.sr)).concat(srN(c.dd)).filter(Boolean))],by:c.by||''}),uk:'id',gen:a=>mxId(a)+1},
  plan:{g:()=>PL,meta:l=>({th:l.th?[l.th]:[],sr:srN(l.sr)}),uk:'id',gen:a=>mxId(a)+1,post:()=>{PL.forEach(l=>{if(l.th==='Xe QSD'&&l.hieu&&tbOf(l.hieu)!=='Xe QSD')l.th=tbOf(l.hieu)});plId=Math.max(plId,mxId(PL)+1)}},
