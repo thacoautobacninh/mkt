@@ -2473,6 +2473,10 @@ render();
 if(SBON&&!BOOT)rpc('app_me',{p_token:'ping'}).then(()=>{$('#lsw').innerHTML='<br><span style="color:var(--okt)">● Đã kết nối máy chủ</span>'}).catch(e=>{$('#lsw').innerHTML='<br><b style="color:var(--badt)">● Chưa kết nối được máy chủ ('+esc(e.status?'mã '+e.status+': '+e.message:'sai địa chỉ hoặc mất mạng')+')</b>'});
 if(BOOT)rpc('app_me',{p_token:TK}).then(u=>{if(u)return enter(u);TK=null;try{localStorage.removeItem('thaco_tk')}catch(x){}BOOT=false;render()}).catch(e=>{BOOT=false;if(/AUTH/.test(e.message||'')){TK=null;try{localStorage.removeItem('thaco_tk')}catch(x){}}render();$('#le').textContent=errMsg(e)});
 </script>
+<script>/* Tự báo khi web có bản mới: so nội dung trang mỗi 10 phút, có thay đổi thì hiện nút Tải lại */
+(()=>{if(!/^https?:/.test(location.protocol))return;let base='';const h=t=>{let x=0;for(let i=0;i<t.length;i++)x=(x*31+t.charCodeAt(i))|0;return x+':'+t.length};
+const chk=()=>fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{if(!t)return;const v=h(t);if(!base){base=v;return}if(v!==base&&!document.getElementById('upd')){const b=document.createElement('div');b.id='upd';b.style.cssText='position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:9999;background:#0b3d91;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:14px;display:flex;gap:10px;align-items:center';b.innerHTML='Web vừa có bản cập nhật mới. <button style="background:#fff;color:#0b3d91;border:0;border-radius:7px;padding:5px 10px;font-weight:600;cursor:pointer">Tải lại ngay</button>';b.querySelector('button').onclick=()=>location.reload();document.body.appendChild(b)}}).catch(()=>{});
+setTimeout(chk,3000);setInterval(chk,6e5);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})})();</script>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
