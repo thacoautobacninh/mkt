@@ -383,6 +383,8 @@ function leadsV2(){
   const xr=f.xper==='_d'?[f.xd1||'',f.xd2||f.xd1||'']:lrRangeOf(f.xper||''),base=match(mine,l=>(st==='Tất cả trạng thái'||l.tt===st)&&(!f.lmiss||missL(l).length)&&(!f.xth||l.th===f.xth)&&(!f.xdx||(l.dx||'Chưa gán dòng xe')===f.xdx)&&(!f.xnh||l.nganh===f.xnh)&&(!f.xsr||l.dv==='Showroom '+f.xsr)&&(!f.xng||(l.nguon||'Chưa xác định')===f.xng)&&(!f.xpl||(f.xpl==='_'?!l.pl:l.pl===f.xpl))&&(!xr[0]||ldDate(l)>=xr[0])&&(!xr[1]||ldDate(l)<=xr[1])&&ldCol(l)),
     all=base.filter(l=>!f.lc||({un:!l.tv,nc:l.tt!=='Đã liên hệ',lh:l.tt==='Đã liên hệ',KHQT:l.pl==='KHQT',GDTD:l.pl==='GDTD','KHĐ':l.pl==='KHĐ',miss:missL(l).length>0}[f.lc])),
     cm=base.filter(l=>missL(l).length).length;
+  // Sắp xếp mặc định: khách nhắn/nhập mới nhất lên đầu (theo cột Thời gian); cùng thời điểm thì theo lúc được chia
+  {const tsL=l=>DPH(l.t)||DPH(l.pbl)||0,pb=l=>DPH(l.pbl)||0;all.sort((a,b)=>tsL(b)-tsL(a)||pb(b)-pb(a))}
   const pages=Math.max(1,Math.ceil(all.length/PS)),p=Math.min(f.pg||1,pages),list=all.slice((p-1)*PS,p*PS);
   const c=k=>base.filter(l=>l.pl===k).length,lh=base.filter(l=>l.tt==='Đã liên hệ').length;
   const sel=(l,k,o,cls)=>ro?`<span class="tag ${cls||''}">${esc((o.find(x=>x[0]===l[k])||['','—'])[1])}</span>`:`<select class="pill ${cls||''}" data-ld="${l.id}" data-f="${k}">${o.map(x=>`<option value="${esc(x[0])}"${l[k]===x[0]?' selected':''}>${esc(x[1])}</option>`).join('')}</select>`;
