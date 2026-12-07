@@ -2356,7 +2356,8 @@ function tkDemoSeed(){if(TASKS.length)return;const U=u=>USERS.find(x=>x.u===u),d
 
 // Data khách hàng từ 30/11/2026 trở về trước: chỉ Quản trị / Marketing xem
 const ldPrevTv=l=>{if(!l.sdt)return '';let b=null;LD.forEach(x=>{if(x!==l&&x.tv&&x.sdt===l.sdt&&(x.th||'')===(l.th||'')&&TV.some(t=>t.u===x.tv&&!t.off)){const d=ldDay(x);if(!b||d>b.d)b={d,u:x.tv}}});return b?b.u:''};
-const LD_CUT='2026-11-30',ldDay=l=>{const m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(l.t||'');return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):''},ldPre=l=>{const d=ldDay(l);return !!d&&d<=LD_CUT};
+const LD_CUT='2026-11-30',ldDay=l=>{const m=/(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(l.t||'');return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):''},LD_CUTS={'Lạng Sơn':'2026-12-06','Cao Bằng':'2026-12-06'},LD_CUTB=['KIA','MAZDA'],
+  ldPre=l=>{const d=ldDay(l);if(!d)return false;if(d<=LD_CUT)return true;const t=TV.find(x=>x.u===l.tv),sr=(t&&t.sr)||srN(l.dv),c=LD_CUTS[sr];return !!c&&d<=c&&LD_CUTB.includes(tbOf(l.th)||l.th)};
 /* ===== ĐỒNG BỘ DỮ LIỆU DÙNG CHUNG (chỉ chạy khi đã cấu hình Supabase) ===== */
 const DX0=JSON.parse(JSON.stringify(DX)),SEEDMEM={NCC:JSON.parse(JSON.stringify(NCC)),PL:JSON.parse(JSON.stringify(PL)),LP:JSON.parse(JSON.stringify(LIB.pol)),LD:JSON.parse(JSON.stringify(LIB.doc))};
 const SYN={on:0,pend:0,busy:0,pulling:0,t:null,poll:null,n:0,rev:0,warned:0},VER={},SN={};let lastKey=0;
