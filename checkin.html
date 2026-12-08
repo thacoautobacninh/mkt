@@ -34,10 +34,12 @@ input:focus,select:focus{outline:2px solid #9ec5ea;border-color:var(--blue)}
 .ok .hi{font-size:18px;margin:6px 0 2px}
 .ticket{margin:18px auto 10px;border:2px dashed var(--blue);border-radius:14px;padding:16px 10px;max-width:280px}
 .ticket .lb{font-size:13px;font-weight:700;color:var(--blue);letter-spacing:.06em}
-.ticket .no{font-size:64px;font-weight:800;color:var(--red);line-height:1.1;font-variant-numeric:tabular-nums}
+.ticket .no{font-size:64px;font-weight:800;color:#12805c;line-height:1.1;font-variant-numeric:tabular-nums}
 .note{font-size:14px;color:var(--mut);margin:6px 0 0}
 .tv{display:inline-block;margin-top:10px;background:#e8f1fa;color:var(--blue);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600}
 .foot{text-align:center;color:var(--mut);font-size:12px;margin:0 0 28px}
+.hit{margin-top:8px;padding:10px 12px;border-radius:10px;background:#e8f1fa;color:var(--blue);font-size:14px;line-height:1.4}
+.hit.warn{background:#fff4e5;color:#9a5b00}
 .hide{display:none}
 </style>
 </head>
@@ -50,14 +52,15 @@ input:focus,select:focus{outline:2px solid #9ec5ea;border-color:var(--blue)}
     <h1 id="evt">Check-in sự kiện</h1>
     <p class="sub" id="evs"></p>
 
+    <label for="sdt">Số điện thoại <span class="req">*</span></label>
+    <input type="tel" id="sdt" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="Nhập số điện thoại trước">
+    <div id="hit" class="hit hide"></div>
+
     <label>Quý khách là</label>
     <div class="seg" data-name="xh"><button type="button" data-v="Anh">Anh</button><button type="button" data-v="Chị">Chị</button></div>
 
     <label for="ten">Họ và tên <span class="req">*</span></label>
     <input type="text" id="ten" autocomplete="name" maxlength="80" placeholder="Nguyễn Văn A">
-
-    <label for="sdt">Số điện thoại <span class="req">*</span></label>
-    <input type="tel" id="sdt" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="09xxxxxxxx">
 
     <div class="row">
       <div><label for="ns">Năm sinh</label><input type="number" id="ns" inputmode="numeric" min="1930" max="2010" placeholder="1985"></div>
@@ -95,9 +98,9 @@ input:focus,select:focus{outline:2px solid #9ec5ea;border-color:var(--blue)}
   <div id="done" class="ok hide">
     <h1 id="hi">Chào mừng Quý khách!</h1>
     <p class="note">Cảm ơn Quý khách đã đến tham dự sự kiện.</p>
-    <div class="ticket"><div class="lb">SỐ BỐC THĂM MAY MẮN</div><div class="no" id="no">—</div></div>
+    <div class="ticket"><div class="no">✓</div><div class="lb">CHECK-IN THÀNH CÔNG</div><div class="note" id="tm"></div></div>
     <div id="tv" class="tv hide"></div>
-    <p class="note" style="margin-top:14px">Vui lòng đưa màn hình này cho lễ tân để nhận quà check-in và thẻ bốc thăm.</p>
+    <p class="note" style="margin-top:14px">Vui lòng đưa màn hình này cho lễ tân để nhận quà check-in.</p>
   </div>
 
   <div id="off" class="hide"><h1>Check-in chưa mở</h1><p class="sub" id="offm" style="margin:0">Mã QR này chưa được mở hoặc sự kiện đã kết thúc. Quý khách vui lòng liên hệ lễ tân tại showroom.</p></div>
@@ -122,7 +125,7 @@ $('#dx').innerHTML=MODELS.map(m=>`<option>${m}</option>`).join('');
 function show(id){['#load','#f','#done','#off'].forEach(s=>$(s).classList.add('hide'));$(id).classList.remove('hide')}
 function showDone(j,ten){
   const xh=j.xh||segs.xh||'';$('#hi').textContent='Chào mừng '+(xh?xh+' ':'')+(ten||'Quý khách')+'!';
-  $('#no').textContent=String(j.so).padStart(3,'0');
+  $('#tm').textContent=j.tm||new Date().toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
   if(j.moi&&j.tvn){$('#tv').textContent='Tư vấn bán hàng của Quý khách: '+j.tvn;$('#tv').classList.remove('hide')}
   show('#done');window.scrollTo(0,0);
 }
@@ -146,10 +149,31 @@ $('#f').addEventListener('submit',async e=>{
   const b=$('#go');b.disabled=true;b.textContent='Đang check-in…';
   try{const j=await rpc('app_ci_submit',{p_ev:EV,p});
     if(!j.ok){err.textContent=j.err==='OFF'?'Check-in hiện đã đóng. Vui lòng liên hệ lễ tân.':j.err==='PHONE'?'Số điện thoại chưa đúng.':'Chưa check-in được, vui lòng thử lại hoặc liên hệ lễ tân.';return}
-    store.set('ci_'+EV,JSON.stringify({...j,ten,xh:segs.xh||''}));showDone(j,ten);
+    store.set('ci_'+EV,JSON.stringify({...j,ten,xh:segs.xh||'',tm:new Date().toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'})}));showDone(j,ten);
   }catch(x){err.textContent='Mất kết nối. Vui lòng thử lại.'}
   finally{b.disabled=false;b.textContent='CHECK-IN'}
 });
+const cap=t=>t.replace(/(^|\s)(\S)/g,(m,a,b)=>a+b.toUpperCase());
+function setSeg(name,v){const g=document.querySelector('.seg[data-name="'+name+'"]');if(!g)return;g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v)segs[name]=v;else delete segs[name]}
+let lastPh='',auto={};
+async function lookup(){
+  const ph=$('#sdt').value.replace(/\D/g,'').replace(/^84(\d{9})$/,'0$1'),hit=$('#hit');
+  if(!/^0\d{9}$/.test(ph)){if(lastPh){lastPh='';hit.classList.add('hide')}return}
+  if(ph===lastPh)return;lastPh=ph;
+  try{const j=await rpc('app_ci_lookup',{p_ev:EV,p_sdt:ph});if(ph!==lastPh)return;
+    // xóa thông tin đã tự điền từ số trước
+    for(const k in auto){const el=$('#'+k);if(el&&el.value===auto[k])el.value=''}if(auto.xh&&segs.xh===auto.xh)setSeg('xh','');auto={};
+    if(!j.ok||!j.found){hit.classList.add('hide');return}
+    const fill=(id,v)=>{const el=$('#'+id);if(el&&v&&!el.value.trim()){el.value=v;auto[id]=v}};
+    fill('ten',cap(j.ten||''));fill('dc',j.dc||'');
+    if(j.xh&&!segs.xh){setSeg('xh',j.xh);auto.xh=j.xh}
+    const m=MODELS.find(x=>(j.xe||'').toLowerCase().includes(x.toLowerCase().replace(' thế hệ mới','')));if(m){$('#dx').value=m}
+    hit.className='hit'+(j.ci?' warn':'');
+    hit.textContent=j.ci?'Số điện thoại này đã check-in. Quý khách vẫn có thể cập nhật thông tin và bấm CHECK-IN.'
+      :'Chào mừng Quý khách mời'+(j.tvn?' của tư vấn bán hàng '+j.tvn:'')+'! Thông tin đã được điền sẵn, Quý khách vui lòng kiểm tra lại.';
+  }catch(e){}
+}
+$('#sdt').addEventListener('input',lookup);$('#sdt').addEventListener('change',lookup);
 init();
 </script>
 </body>
