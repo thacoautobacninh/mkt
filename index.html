@@ -2046,7 +2046,7 @@ function ciDlg(id){const d=$('#dlg2'),l=PL.find(x=>x.id===id)||evSrc().find(x=>S
    K=x=>(x.cik||{}),
    csvq=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   d.innerHTML=`<h3 style="margin:0 0 2px">QR check-in sự kiện</h3><p class="legend" style="margin:0 0 10px"><b>${esc(l.kenh||'Sự kiện')}</b> · ${esc(l.th)} · ${esc(srN(l.sr))} · ${esc(l.tg||'')}${l.sp?'<br>'+esc(l.sp):''}</p>
-  <div style="display:grid;grid-template-columns:220px 1fr;gap:16px;align-items:start">
+  <div style="display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:start">
    <div style="text-align:center"><div id="ci_q" style="display:inline-block;padding:10px;background:#fff;border:1px solid var(--line,#ddd);border-radius:10px"></div>
     <div class="legend" style="word-break:break-all;margin:6px 0">${esc(url)}</div>
     <div class="bar" style="justify-content:center;margin:0;gap:6px;flex-wrap:wrap"><button class="btn sm" id="ci_dl">Tải ảnh QR</button><button class="btn sm" id="ci_cp">Sao chép link</button></div>
