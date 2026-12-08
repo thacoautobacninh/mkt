@@ -40,6 +40,13 @@ input:focus,select:focus{outline:2px solid #9ec5ea;border-color:var(--blue)}
 .foot{text-align:center;color:var(--mut);font-size:12px;margin:0 0 28px}
 .hit{margin-top:8px;padding:10px 12px;border-radius:10px;background:#e8f1fa;color:var(--blue);font-size:14px;line-height:1.4}
 .hit.warn{background:#fff4e5;color:#9a5b00}
+.gl{display:grid;gap:8px;margin-top:10px}
+.gi{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px;text-align:left;width:100%;color:var(--ink)}
+.gi .rd{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none}
+.gi.on{border-color:var(--blue);background:#e8f1fa}.gi.on .rd{border:6px solid var(--blue)}
+.gi .n{flex:1;font-weight:600}.gi .c{font-size:13px;color:var(--mut)}
+.gi:disabled{opacity:.45}
+.gift{display:inline-block;margin-top:10px;background:#fff4e5;color:#9a5b00;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600}
 .hide{display:none}
 </style>
 </head>
@@ -89,6 +96,12 @@ input:focus,select:focus{outline:2px solid #9ec5ea;border-color:var(--blue)}
     <label for="nguon">Quý khách biết sự kiện qua</label>
     <select id="nguon"><option value="">Chọn</option><option>Tư vấn bán hàng mời</option><option>Facebook / Zalo</option><option>Người quen giới thiệu</option><option>Đi ngang qua showroom</option><option>Khác</option></select>
 
+    <div id="gbox" class="hide">
+      <div class="sec">Chọn quà tặng <span class="req">*</span></div>
+      <p class="sub" style="margin:6px 0 0">Mỗi Quý khách được chọn 1 món quà.</p>
+      <div id="gl" class="gl"></div>
+    </div>
+
     <label class="chk"><input type="checkbox" id="dy" checked><span>Tôi đồng ý để THACO AUTO Bắc Ninh lưu thông tin trên nhằm tư vấn sản phẩm và gửi chương trình ưu đãi. Thông tin chỉ dùng nội bộ, không chia sẻ cho bên thứ ba.</span></label>
 
     <p class="err" id="err"></p>
@@ -100,6 +113,7 @@ input:focus,select:focus{outline:2px solid #9ec5ea;border-color:var(--blue)}
     <p class="note">Cảm ơn Quý khách đã đến tham dự sự kiện.</p>
     <div class="ticket"><div class="no">✓</div><div class="lb">CHECK-IN THÀNH CÔNG</div><div class="note" id="tm"></div></div>
     <div id="tv" class="tv hide"></div>
+    <div><div id="gq" class="gift hide"></div></div>
     <p class="note" style="margin-top:14px">Vui lòng đưa màn hình này cho lễ tân để nhận quà check-in.</p>
   </div>
 
@@ -117,7 +131,14 @@ async function rpc(fn,args){
   if(!r.ok)throw new Error('HTTP '+r.status);return r.json();
 }
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const segs={};
+const segs={};let GID='';
+function drawGifts(G){const box=$('#gbox'),avail=G.filter(g=>g.con>0);
+  if(!avail.length){box.classList.add('hide');GID='';return}
+  if(GID&&!avail.some(g=>g.id===GID))GID='';
+  box.classList.remove('hide');
+  $('#gl').innerHTML=G.map(g=>`<button type="button" class="gi${g.id===GID?' on':''}" data-g="${g.id}"${g.con>0?'':' disabled'}><span class="rd"></span><span class="n"></span><span class="c">${g.con>0?'Còn '+g.con:'Đã hết'}</span></button>`).join('');
+  $('#gl').querySelectorAll('.gi').forEach((b,i)=>{b.querySelector('.n').textContent=G[i].ten;b.onclick=()=>{GID=b.dataset.g;$('#gl').querySelectorAll('.gi').forEach(x=>x.classList.toggle('on',x===b))}});
+  drawGifts.need=true}
 document.querySelectorAll('.seg').forEach(g=>{g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   const on=b.classList.contains('on');g.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
   if(!on){b.classList.add('on');segs[g.dataset.name]=b.dataset.v}else delete segs[g.dataset.name]})});
@@ -127,6 +148,7 @@ function showDone(j,ten){
   const xh=j.xh||segs.xh||'';$('#hi').textContent='Chào mừng '+(xh?xh+' ':'')+(ten||'Quý khách')+'!';
   $('#tm').textContent=j.tm||new Date().toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
   if(j.moi&&j.tvn){$('#tv').textContent='Tư vấn bán hàng của Quý khách: '+j.tvn;$('#tv').classList.remove('hide')}
+  if(j.quac){$('#gq').textContent='🎁 Quà tặng: '+j.quac;$('#gq').classList.remove('hide')}
   show('#done');window.scrollTo(0,0);
 }
 async function init(){
@@ -135,6 +157,7 @@ async function init(){
     if(!j.ok)return show('#off');
     $('#evt').textContent=j.ten||'Check-in sự kiện';
     $('#evs').textContent=[j.sr,j.tg?'Ngày '+j.tg:''].filter(Boolean).join(' · ');
+    drawGifts(j.gifts||[]);
     const saved=store.get('ci_'+EV);if(saved){try{const s=JSON.parse(saved);return showDone(s,s.ten)}catch(e){}}
     show('#f');
   }catch(e){$('#offm').textContent='Không kết nối được máy chủ. Quý khách vui lòng kiểm tra mạng và tải lại trang.';show('#off')}
@@ -144,11 +167,12 @@ $('#f').addEventListener('submit',async e=>{
   const ten=$('#ten').value.trim(),sdt=$('#sdt').value.replace(/\D/g,'').replace(/^84(\d{9})$/,'0$1');
   if(!ten){err.textContent='Vui lòng nhập họ và tên.';return $('#ten').focus()}
   if(!/^0\d{9}$/.test(sdt)){err.textContent='Số điện thoại cần đủ 10 số, bắt đầu bằng 0.';return $('#sdt').focus()}
-  const p={ten,sdt,xh:segs.xh||'',ns:$('#ns').value,tinh:$('#tinh').value,dc:$('#dc').value.trim(),dx:$('#dx').value,
+  if(drawGifts.need&&!$('#gbox').classList.contains('hide')&&!GID){err.textContent='Vui lòng chọn 1 món quà tặng.';return $('#gbox').scrollIntoView({block:'center'})}
+  const p={qg:GID,ten,sdt,xh:segs.xh||'',ns:$('#ns').value,tinh:$('#tinh').value,dc:$('#dc').value.trim(),dx:$('#dx').value,
     xe_dung:$('#xe_dung').value,tgm:segs.tgm||'',htm:segs.htm||'',lt:segs.lt||'',nguon:$('#nguon').value,dy:$('#dy').checked?'Đồng ý':'Không'};
   const b=$('#go');b.disabled=true;b.textContent='Đang check-in…';
   try{const j=await rpc('app_ci_submit',{p_ev:EV,p});
-    if(!j.ok){err.textContent=j.err==='OFF'?'Check-in hiện đã đóng. Vui lòng liên hệ lễ tân.':j.err==='PHONE'?'Số điện thoại chưa đúng.':'Chưa check-in được, vui lòng thử lại hoặc liên hệ lễ tân.';return}
+    if(!j.ok){if(j.gifts)drawGifts(j.gifts.map(g=>({...g,con:+g.con})));err.textContent=j.err==='GIFT_OUT'?'Món quà Quý khách chọn vừa hết, vui lòng chọn món khác.':j.err==='GIFT_REQ'?'Vui lòng chọn 1 món quà tặng.':j.err==='OFF'?'Check-in hiện đã đóng. Vui lòng liên hệ lễ tân.':j.err==='PHONE'?'Số điện thoại chưa đúng.':'Chưa check-in được, vui lòng thử lại hoặc liên hệ lễ tân.';return}
     store.set('ci_'+EV,JSON.stringify({...j,ten,xh:segs.xh||'',tm:new Date().toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'})}));showDone(j,ten);
   }catch(x){err.textContent='Mất kết nối. Vui lòng thử lại.'}
   finally{b.disabled=false;b.textContent='CHECK-IN'}
