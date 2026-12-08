@@ -89,6 +89,9 @@ table,td,th{-webkit-user-select:text;user-select:text}@media(max-width:760px){#d
 .tchip{display:inline-flex;align-items:center;gap:6px;background:#fff7cc;border:1px solid #f3d36b;border-radius:14px;padding:2px 4px 2px 10px;font-size:13px}.tchip.on{border-color:var(--pri,#0b57d0);box-shadow:0 0 0 1px var(--pri,#0b57d0)}.tchip a{color:inherit;text-decoration:none}.tchip a[data-tfx],.tchip button{border:0;background:#0000;cursor:pointer;color:#9a3412;padding:0 6px;font-size:13px}
 .xdt td,.xdt th{white-space:normal;overflow-wrap:anywhere;vertical-align:top}
 .plall td,.plall th{white-space:normal;overflow-wrap:anywhere}
+
+/* Nút "Thao tác" to, dễ bấm */
+.btn.amb{padding:8px 16px!important;font-size:14px!important;font-weight:600!important;min-height:38px;min-width:112px!important;border-radius:8px}
 </style>
 </head>
 <body>
@@ -1575,7 +1578,7 @@ function fitTables(root){(root||document).querySelectorAll('.wrap table, #dlg2 t
 {let ft=0;new MutationObserver(()=>{if(ft)return;ft=requestAnimationFrame(()=>{ft=0;fitTables()})}).observe(document.body,{childList:true,subtree:true})}
 
 /* Nút "Thao tác ▾": gom nhiều nút thành 1 menu; các nút gốc giữ nguyên data-* nên mọi xử lý cũ vẫn chạy */
-const actMenu=inner=>`<span class="amw"><button class="btn sm" type="button" data-amenu="1">Thao tác ▾</button><span class="amsrc" hidden>${inner}</span></span>`;
+const actMenu=inner=>`<span class="amw"><button class="btn sm amb" type="button" data-amenu="1">Thao tác ▾</button><span class="amsrc" hidden>${inner}</span></span>`;
 document.addEventListener('click',e=>{const old=document.getElementById('amPop');const b=e.target.closest&&e.target.closest('[data-amenu]');if(old&&!(e.target.closest&&e.target.closest('#amPop'))){old.remove();if(b&&old._from===b)return}
   if(!b)return;e.preventDefault();e.stopPropagation();const src=b.parentElement.querySelector('.amsrc'),pop=document.createElement('div');pop.id='amPop';pop._from=b;
   pop.style.cssText='position:fixed;z-index:9999;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.18);padding:4px;display:flex;flex-direction:column;min-width:150px';
