@@ -2025,6 +2025,12 @@ function evkDlg(id){const d=$('#dlg2'),l=evSrc().find(x=>String(x.id)===String(i
   $('#v_pg').onclick=()=>{tsv($('#v_ta').value).forEach(r=>{r=r.map(x=>x.trim());if(/^\d+$/.test(r[0]))r.shift();if(!r[0]||/^(khách hàng|tổng)/i.test(r[0]))return;nw.push({...blank(),ten:r[0],sdt:(r[1]||'').replace(/^'/,''),dc:r[2]||'',cccd:(r[3]||'').replace(/^'/,''),xe:r[4]||l.dx||'',qua:r[5]||'',sl:num(r[6]||'')||1})});$('#v_ta').value='';$('#v_pb').style.display='none';draw()};
   $('#v_c').onclick=()=>d.close();
   $('#v_s').onclick=()=>{const t=(me.r==='sales'?TV.find(x=>x.u===me.u):null)||{};
+    // Bắt buộc SĐT đúng 10 số (bắt đầu bằng 0) cho mọi khách có tên
+    const nP=v=>{let p=String(v||'').replace(/[\s.\-()']/g,'');if(/^\+?84\d{9}$/.test(p))p='0'+p.replace(/^\+?84/,'');return p},A=all(),bad=[];
+    A.forEach((x,i)=>{if(!(x.ten||'').trim()&&!(x.sdt||'').trim())return;x.sdt=nP(x.sdt);if(!(x.ten||'').trim()||!/^0\d{9}$/.test(x.sdt))bad.push(i)});
+    $('#v_r').querySelectorAll('input[data-c="sdt"],input[data-c="ten"]').forEach(el=>{const i=+el.dataset.i,x=A[i],ng=bad.includes(i)&&(el.dataset.c==='sdt'?!/^0\d{9}$/.test(x.sdt):!(x.ten||'').trim());el.style.borderColor=ng?'var(--badt)':'';el.style.background=ng?'#fdecec':'';if(el.dataset.c==='sdt')el.value=x.sdt||''});
+    if(bad.length){$('#v_e').textContent='Dòng '+bad.map(i=>i+1).join(', ')+': cần nhập tên khách và số điện thoại đúng 10 số (bắt đầu bằng 0, ví dụ 0912345678). Chưa lưu.';return}
+    $('#v_e').textContent='';
     rows.forEach(r=>FL.forEach(k=>{if(r.e[k]!==r.x[k])r.e[k]=r.x[k]}));
     (draw.rm||[]).forEach(r=>{r.e.hid=true});
     nw.filter(x=>(x.ten||'').trim()).forEach(x=>EVK.push({...x,ev:l.id,th:l.th,sr:srN(l.sr),tv:me.u,tvn:t.n||me.n||me.u,ph:t.ph||me.ph||'',t:new Date().toLocaleString('vi-VN')}));
