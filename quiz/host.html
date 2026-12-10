@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mazda Quiz – Màn hình MC</title>
+<link rel="icon" href="../icon-192.png">
+<style>
+:root{--red:#9B0D1E;--dark:#5c0104;--black:#141414;--mut:#5f5f5f}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#fff;display:flex;flex-direction:column;background:var(--dark);overflow:hidden}
+.top{background:var(--dark);border-bottom:4px solid var(--black);flex:none}
+.top img{display:block;height:6vh;min-height:38px;margin:0 auto;max-width:100%}
+main{flex:1;min-height:0;display:flex;flex-direction:column;background:repeating-linear-gradient(90deg,#6a0207 0 3px,#5c0104 3px 9px);position:relative}
+.ctl{position:fixed;right:1.2vw;bottom:1.6vh;display:flex;gap:.6vw;z-index:5}
+.b{font:inherit;font-size:clamp(14px,1.4vw,22px);font-weight:800;padding:.6em 1.4em;border:0;border-radius:6px;background:#fff;color:var(--black);box-shadow:0 4px 0 #000;cursor:pointer}
+.b.k{background:var(--black);color:#fff;box-shadow:0 4px 0 #000}
+.b:active{transform:translateY(3px);box-shadow:0 1px 0 #000}
+/* thiết lập */
+.setup{flex:1;overflow:auto;padding:2vh 2vw}
+.setup .card{background:#fff;color:var(--black);border-radius:8px;max-width:1100px;margin:0 auto 14px;padding:16px 18px}
+.setup h2{margin:0 0 8px;color:var(--red)}
+.setup input,.setup select{font:inherit;font-size:14px;padding:7px 8px;border:1px solid #ccc;border-radius:5px;width:100%}
+.qe{display:grid;grid-template-columns:34px 1fr 150px;gap:10px;border-top:1px solid #eee;padding:12px 0}
+.qe .n{font-weight:900;font-size:20px;color:var(--red)}
+.qe .an{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.qe .an label{display:flex;gap:6px;align-items:center}
+.qe .an .sw{width:16px;height:16px;border-radius:3px;flex:none}
+.qe .an input[type=radio]{width:auto}
+.qe .img{border:2px dashed #ccc;border-radius:6px;height:100px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;color:var(--mut);cursor:pointer;background:#fafafa center/contain no-repeat;position:relative}
+.qe .img.has{border-style:solid;color:transparent}
+.qe .row{display:flex;gap:8px;margin-top:6px;align-items:center;font-size:13px}
+.qe .row select{width:auto}
+.mini{font-size:12px;padding:3px 8px;border:1px solid #ccc;background:#fff;border-radius:4px;cursor:pointer}
+/* sảnh chờ */
+.lobby{flex:1;display:flex;flex-direction:column;align-items:center;padding:2vh 2vw;min-height:0}
+.join{display:flex;align-items:center;gap:3vw;background:#fff;color:var(--black);border-radius:8px;padding:1.6vh 2.4vw;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+.join .l{font-size:clamp(16px,1.8vw,30px);font-weight:700}
+.join .l b{color:var(--red)}
+.join .pin{font-size:clamp(48px,7vw,120px);font-weight:900;letter-spacing:.06em;line-height:1}
+#qr{background:#fff;padding:6px;border-radius:4px}
+.cnt{margin:2.4vh 0 1.4vh;font-size:clamp(20px,2.2vw,36px);font-weight:900;display:flex;align-items:center;gap:1vw}
+.cnt span{background:var(--black);border-radius:6px;padding:.1em .6em}
+.names{display:flex;flex-wrap:wrap;gap:.8vw;justify-content:center;max-width:90vw;overflow:hidden;align-content:flex-start;flex:1}
+.names div{background:#fff;color:var(--black);font-weight:800;font-size:clamp(15px,1.6vw,26px);padding:.3em .8em;border-radius:6px;animation:pop .35s}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+/* câu hỏi */
+.qv{flex:1;display:flex;flex-direction:column;min-height:0;padding:1.6vh 1.4vw 1.4vh;gap:1.4vh}
+.qt{background:#fff;color:var(--black);font-weight:900;text-align:center;font-size:clamp(20px,2.6vw,46px);padding:1.4vh 2vw;border-radius:6px;box-shadow:0 5px 0 rgba(0,0,0,.35);line-height:1.25}
+.mid{flex:1;min-height:0;display:grid;grid-template-columns:12vw 1fr 12vw;align-items:center;gap:1vw}
+.tm{width:10vw;height:10vw;max-width:150px;max-height:150px;border-radius:50%;background:var(--black);display:flex;align-items:center;justify-content:center;font-size:clamp(30px,4vw,64px);font-weight:900;justify-self:center;border:5px solid #fff}
+.pic{height:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+.pic img{max-height:100%;max-width:100%;border-radius:6px;box-shadow:0 6px 0 rgba(0,0,0,.35);background:#fff}
+.pic .ph{font-size:clamp(28px,4vw,70px);font-weight:900;letter-spacing:.1em;opacity:.25}
+.ac{text-align:center;justify-self:center}
+.ac b{display:block;font-size:clamp(30px,4vw,64px);font-weight:900}
+.ac span{font-size:clamp(14px,1.3vw,22px);font-weight:700}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:1vh .8vw;flex:none}
+.tile{display:flex;align-items:center;gap:1.2vw;border-radius:6px;padding:1.6vh 1.4vw;font-size:clamp(16px,2vw,34px);font-weight:800;min-height:10vh;box-shadow:0 5px 0 rgba(0,0,0,.35);transition:opacity .3s}
+.tile svg{width:clamp(26px,2.8vw,48px);flex:none}
+.tile .ck{margin-left:auto;font-size:1.4em}
+.tile.off{opacity:.25}
+/* biểu đồ kết quả */
+.chart{height:100%;display:flex;align-items:flex-end;justify-content:center;gap:2vw;padding-top:1vh}
+.chart .c{width:7vw;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.chart .v{font-size:clamp(18px,2vw,34px);font-weight:900;margin-bottom:.4vh;display:flex;align-items:center;gap:.4vw}
+.chart .v svg{width:1em}
+.chart .bar{width:100%;border-radius:4px 4px 0 0;min-height:6px;transition:height .8s}
+.chart .c.off{opacity:.3}
+/* giới thiệu câu, bảng điểm, bục */
+.cen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2vh 4vw}
+.cen .num{background:var(--black);border-radius:6px;padding:.2em 1em;font-size:clamp(20px,2.4vw,40px);font-weight:900;margin-bottom:3vh}
+.cen .qq{background:#fff;color:var(--black);font-size:clamp(28px,4vw,72px);font-weight:900;padding:3vh 3vw;border-radius:8px;box-shadow:0 6px 0 rgba(0,0,0,.35);line-height:1.2}
+.prog{width:50vw;height:10px;background:rgba(255,255,255,.25);border-radius:5px;margin-top:4vh;overflow:hidden}
+.prog i{display:block;height:100%;background:#fff;width:0;animation:pg 3s linear forwards}
+@keyframes pg{to{width:100%}}
+.board{width:min(80vw,1100px)}
+.board h2{font-size:clamp(26px,3.2vw,56px);margin:0 0 3vh;background:#fff;color:var(--black);display:inline-block;padding:.2em 1.2em;border-radius:6px}
+.br{display:flex;justify-content:space-between;align-items:center;background:var(--black);margin:1.2vh 0;padding:1.4vh 2vw;border-radius:6px;font-size:clamp(20px,2.4vw,40px);font-weight:900;animation:pop .4s backwards}
+.br:first-of-type{background:#fff;color:var(--black)}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:2vw;height:62vh;margin-top:3vh}
+.pod .p{width:18vw;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.pod .nm{font-size:clamp(20px,2.4vw,40px);font-weight:900;margin-bottom:1vh;animation:pop .6s backwards}
+.pod .st{width:100%;border-radius:6px 6px 0 0;display:flex;flex-direction:column;align-items:center;padding-top:2vh;font-weight:900;box-shadow:0 6px 0 rgba(0,0,0,.35);animation:rise 1s backwards}
+.pod .st .m{font-size:clamp(40px,5vw,90px)}
+.pod .st .s{font-size:clamp(16px,1.8vw,30px);margin-top:1vh}
+@keyframes rise{from{transform:scaleY(0);transform-origin:bottom}}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="top"><img src="../checkin-banner.png" alt="Mazda · THACO AUTO"></div>
+<main id="main"></main>
+<div class="ctl" id="ctl"></div>
+<script src="common.js"></script>
+<script>
+const M=$('#main'),CTL=$('#ctl');
+const DEF=[
+["Trên CX-5 thế hệ mới, chi tiết nào ở đuôi xe thay cho logo truyền thống?",["Dòng chữ MAZDA trải ngang cửa cốp","Logo mạ vàng cỡ lớn","Cánh gió đuôi cá","Ống xả kép"],0],
+["Màn hình cảm ứng trung tâm lớn nhất trên CX-5 thế hệ mới rộng bao nhiêu inch?",["10,25 inch","12,3 inch","15,6 inch","17 inch"],2],
+["Chiều dài cơ sở của Mazda CX-5 thế hệ mới là bao nhiêu?",["2.700 mm","2.815 mm","2.900 mm","3.120 mm"],1],
+["Mazda CX-5 thế hệ đầu tiên ra mắt vào năm nào?",["2008","2012","2016","2020"],1],
+["Tháng 7/2025, Mazda CX-5 thế hệ thứ ba ra mắt toàn cầu lần đầu tiên tại đâu?",["Châu Âu","Nhật Bản","Mỹ","Việt Nam"],0],
+["Ngôn ngữ thiết kế của Mazda có tên là gì?",["KODO","Fluidic","Sensuous","Kinetic"],0],
+["KODO trong tiếng Nhật có nghĩa là gì?",["Linh hồn chuyển động","Sức mạnh vượt trội","Tốc độ ánh sáng","Hơi thở thiên nhiên"],0],
+["Trong văn hóa Nhật Bản, \"Takumi\" dùng để chỉ ai?",["Nghệ nhân bậc thầy","Võ sĩ samurai","Nhà sư","Đầu bếp sushi"],0],
+["Triết lý \"Jinba Ittai\" của Mazda có nghĩa là gì?",["Người và ngựa hòa làm một","Nhanh như ngựa phi","Sức mạnh ngàn mã lực","Bền bỉ vượt thời gian"],0],
+["Trụ sở chính của Mazda đặt tại thành phố nào của Nhật Bản?",["Tokyo","Osaka","Hiroshima","Nagoya"],2],
+["Mazda CX-90 phân phối tại Việt Nam có bao nhiêu chỗ ngồi?",["5 chỗ","6 chỗ","7 chỗ","8 chỗ"],2],
+["Mazda CX-90 tại Việt Nam sử dụng hệ truyền động nào?",["Hybrid sạc điện (PHEV)","Động cơ diesel","Điện hoàn toàn","Xăng V8"],0],
+["Màu sơn đỏ đặc trưng nổi tiếng của Mazda có tên là gì?",["Soul Red Crystal","Ruby Red","Flame Red","Rosso Corsa"],0],
+["Năm 1991, xe đua Mazda 787B làm nên lịch sử khi chiến thắng giải đua nào?",["24 giờ Le Mans","F1 Monaco","Rally Dakar","Indy 500"],0],
+["Mẫu xe mui trần 2 chỗ nào của Mazda giữ kỷ lục Guinness bán chạy nhất?",["MX-5","RX-8","Mazda3","CX-3"],0]
+].map(([q,a,c])=>({q,a,c,t:20}));
+let Q=[],TITLE='Hiểu Mazda – Rước quà liền tay',G=null,qi=-1,phase='setup',poll=0,tick=0,st={},off=0,IMG={};
+// ---- ảnh lưu trong máy (IndexedDB) ----
+const idb=new Promise(r=>{try{const o=indexedDB.open('mazdaquiz',1);o.onupgradeneeded=()=>o.result.createObjectStore('img');o.onsuccess=()=>r(o.result);o.onerror=()=>r(null)}catch(e){r(null)}});
+async function imgSet(k,v){const d=await idb;if(!d)return;const t=d.transaction('img','readwrite');v?t.objectStore('img').put(v,k):t.objectStore('img').delete(k)}
+async function imgAll(){const d=await idb;if(!d)return{};return new Promise(r=>{const o={},t=d.transaction('img').objectStore('img').openCursor();t.onsuccess=e=>{const c=e.target.result;if(c){o[c.key]=c.value;c.continue()}else r(o)};t.onerror=()=>r(o)})}
+function saveQ(){store.set('kq_qs',JSON.stringify({title:TITLE,q:Q}))}
+function loadQ(){try{const s=JSON.parse(store.get('kq_qs')||'null');if(s&&s.q&&s.q.length){Q=s.q;TITLE=s.title||TITLE;return}}catch(e){}Q=JSON.parse(JSON.stringify(DEF))}
+const uid=()=>'i'+Math.random().toString(36).slice(2,9);
+// ---- màn thiết lập ----
+function setupView(){
+  phase='setup';CTL.innerHTML='';
+  M.innerHTML=`<div class="setup"><div class="card"><h2>Mazda Quiz – Thiết lập câu hỏi</h2>
+   <div class="row" style="display:flex;gap:10px;align-items:center"><b style="white-space:nowrap">Tên trò chơi</b><input id="tt" value="${esc(TITLE)}"></div>
+   <p style="font-size:13px;color:#5f5f5f;margin:8px 0 0">Bấm vào ô ảnh (hoặc kéo thả ảnh vào) để thêm hình cho câu hỏi. Ảnh chỉ lưu trên máy tính này, không tải lên mạng, nên hãy thiết lập trên đúng máy sẽ chiếu màn hình lớn. Câu hỏi tối đa 120 ký tự, đáp án tối đa 75 ký tự.</p>
+   <div id="ql"></div>
+   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="mini" id="add">+ Thêm câu</button><button class="mini" id="rst">Khôi phục 15 câu mẫu</button><span style="flex:1"></span><button class="b k" id="mk">TẠO PHÒNG CHƠI ▸</button></div></div></div>`;
+  $('#tt').oninput=e=>{TITLE=e.target.value;saveQ()};
+  drawQ();
+  $('#add').onclick=()=>{Q.push({q:'',a:['','','',''],c:0,t:20});saveQ();drawQ()};
+  $('#rst').onclick=()=>{if(confirmReset()){Q=JSON.parse(JSON.stringify(DEF));saveQ();drawQ()}};
+  $('#mk').onclick=createGame;
+}
+function confirmReset(){const b=$('#rst');if(b.dataset.ok){delete b.dataset.ok;return true}b.dataset.ok=1;b.textContent='Bấm lần nữa để thay toàn bộ câu hỏi';setTimeout(()=>{delete b.dataset.ok;b.textContent='Khôi phục 15 câu mẫu'},3000);return false}
+function drawQ(){
+  $('#ql').innerHTML=Q.map((x,i)=>{if(!x.id)x.id=uid();return `<div class="qe"><div class="n">${i+1}</div><div>
+   <input data-f="q" data-i="${i}" maxlength="120" value="${esc(x.q)}" placeholder="Nội dung câu hỏi">
+   <div class="an">${[0,1,2,3].map(k=>`<label><span class="sw" style="background:${SHAPES[k].c}"></span><input type="radio" name="c${i}" data-c="${k}" data-i="${i}" ${x.c===k?'checked':''} title="Đáp án đúng"><input data-f="a" data-k="${k}" data-i="${i}" maxlength="75" value="${esc(x.a[k]||'')}" placeholder="Đáp án ${k+1}${k>1?' (không bắt buộc)':''}"></label>`).join('')}</div>
+   <div class="row">Thời gian <select data-f="t" data-i="${i}">${[5,10,20,30,60,90,120].map(s=>`<option ${x.t===s?'selected':''}>${s}</option>`).join('')}</select> giây · chọn nút tròn cạnh đáp án đúng
+   <span style="flex:1"></span>${i>0?`<button class="mini" data-up="${i}">▲</button>`:''}<button class="mini" data-del="${i}">Xóa câu</button></div></div>
+   <div><div class="img${IMG[x.id]?' has':''}" data-img="${i}" style="${IMG[x.id]?`background-image:url(${IMG[x.id]})`:''}">Bấm hoặc kéo thả<br>ảnh vào đây</div>${IMG[x.id]?`<button class="mini" data-rm="${i}" style="margin-top:4px;width:100%">Bỏ ảnh</button>`:''}</div></div>`}).join('');
+  saveQ();
+  const ql=$('#ql');
+  ql.querySelectorAll('input[data-f],select[data-f]').forEach(el=>el.oninput=el.onchange=()=>{const x=Q[+el.dataset.i];if(el.dataset.f==='a')x.a[+el.dataset.k]=el.value;else if(el.dataset.f==='t')x.t=+el.value;else x.q=el.value;saveQ()});
+  ql.querySelectorAll('input[type=radio]').forEach(el=>el.onchange=()=>{Q[+el.dataset.i].c=+el.dataset.c;saveQ()});
+  ql.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const x=Q.splice(+b.dataset.del,1)[0];imgSet(x.id,null);delete IMG[x.id];drawQ()});
+  ql.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const i=+b.dataset.up;[Q[i-1],Q[i]]=[Q[i],Q[i-1]];drawQ()});
+  ql.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const x=Q[+b.dataset.rm];imgSet(x.id,null);delete IMG[x.id];drawQ()});
+  ql.querySelectorAll('[data-img]').forEach(el=>{const i=+el.dataset.img;
+    const pick=f=>{if(!f||!/^image\//.test(f.type))return;shrink(f).then(u=>{IMG[Q[i].id]=u;imgSet(Q[i].id,u);drawQ()})};
+    el.onclick=()=>{const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>pick(inp.files[0]);inp.click()};
+    el.ondragover=e=>{e.preventDefault()};el.ondrop=e=>{e.preventDefault();pick(e.dataTransfer.files[0])}});
+}
+function shrink(f){return new Promise(r=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.88));URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)})}
+function valid(){Q=Q.filter(x=>x.q.trim());for(const [i,x] of Q.entries()){const n=x.a.filter(a=>a&&a.trim()).length;if(n<2)return `Câu ${i+1} cần ít nhất 2 đáp án.`;if(!(x.a[x.c]||'').trim())return `Câu ${i+1}: đáp án đúng đang để trống.`;if(x.a.slice(0,n).some(a=>!a.trim()))return `Câu ${i+1}: điền đáp án theo thứ tự từ ô 1.`}return Q.length?'':'Chưa có câu hỏi nào.'}
+async function createGame(){
+  const e=valid();if(e){alert(e);return}
+  const b=$('#mk');b.disabled=true;b.textContent='Đang tạo phòng…';
+  try{const j=await rpc('kq_create',{p_title:TITLE,p_nq:Q.length});if(!j.ok)throw new Error(j.err);
+    G={id:j.id,pin:j.pin,key:j.key};store.set('kq_host',JSON.stringify({...G,qi:-1}));qi=-1;lobbyView();
+  }catch(x){b.disabled=false;b.textContent='TẠO PHÒNG CHƠI ▸';alert('Chưa tạo được phòng chơi. Kiểm tra mạng và thử lại.')}
+}
+// ---- sảnh chờ ----
+const JOIN=()=>new URL('index.html?pin='+G.pin,location.href).href;
+const JOINS=()=>JOIN().replace(/^https?:\/\//,'').replace(/index\.html\?pin=\d+$/,'');
+function lobbyView(){
+  phase='lobby';
+  M.innerHTML=`<div class="lobby"><div class="join"><div><div class="l">Vào chơi tại <b>${esc(JOINS())}</b></div><div class="l" style="margin-top:.6vh">Mã PIN:</div><div class="pin">${G.pin.replace(/(\d{3})(\d{3})/,'$1 $2')}</div></div><div id="qr"></div></div>
+   <div class="cnt"><span id="np">0</span> người chơi</div><div class="names" id="nm"><div style="background:transparent;color:#fff;opacity:.8">Đang chờ người chơi…</div></div></div>`;
+  CTL.innerHTML=`<button class="b" id="bk">◂ Sửa câu hỏi</button><button class="b k" id="go">BẮT ĐẦU ▸</button>`;
+  $('#bk').onclick=()=>{stop();setupView()};$('#go').onclick=()=>next();
+  loadQR(()=>{const q=$('#qr');if(q&&window.QRCode){q.innerHTML='';new QRCode(q,{text:JOIN(),width:Math.round(Math.min(innerWidth*.13,220)),height:Math.round(Math.min(innerWidth*.13,220)),correctLevel:QRCode.CorrectLevel.M})}});
+  startPoll(1200);
+}
+function loadQR(cb){if(window.QRCode)return cb();const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=cb;document.head.appendChild(s)}
+// ---- cập nhật số liệu ----
+function stop(){clearInterval(poll);clearInterval(tick)}
+function startPoll(ms){clearInterval(poll);const f=async()=>{try{const t0=Date.now(),j=await rpc('kq_host_stats',{p_id:G.id,p_key:G.key}),t1=Date.now();if(!j.ok)return;off=j.now-(t0+t1)/2;st=j;onStats()}catch(e){}};f();poll=setInterval(f,ms)}
+function onStats(){
+  if(phase==='lobby'){$('#np').textContent=st.n;const nm=$('#nm');const shown=[...nm.children].map(d=>d.textContent);
+    if(st.names.length){if(!shown.length||shown[0]==='Đang chờ người chơi…')nm.innerHTML='';
+      st.names.slice().reverse().forEach(n=>{if(!shown.includes(n)){const d=document.createElement('div');d.textContent=n;d.title='Bấm để mời ra';d.style.cursor='pointer';d.onclick=()=>kick(n,d);nm.appendChild(d)}})}}
+  if(phase==='question'){const a=$('#ans');if(a)a.textContent=st.answered;if(st.n>0&&st.answered>=st.n)endQuestion()}
+}
+async function kick(n,d){if(!d.dataset.ok){d.dataset.ok=1;d.style.background='#e21b3c';d.style.color='#fff';setTimeout(()=>{delete d.dataset.ok;d.style.background='';d.style.color=''},2500);return}
+  try{await rpc('kq_kick',{p_id:G.id,p_key:G.key,p_name:n});d.remove()}catch(e){}}
+// ---- luồng chơi ----
+async function setPhase(p,x){const q=Q[qi]||{};const n=(q.a||[]).filter(a=>a&&a.trim()).length;
+  const j=await rpc('kq_host_set',{p_id:G.id,p_key:G.key,p_phase:p,p_q:qi,p_dur:q.t||20,p_correct:q.c||0,p_nch:Math.max(2,n)});
+  store.set('kq_host',JSON.stringify({...G,qi}));return j}
+function next(){
+  if(phase==='lobby'||phase==='board'){qi++;if(qi>=Q.length)return endView();introView()}
+  else if(phase==='question')endQuestion();
+  else if(phase==='result'){if(qi>=Q.length-1)return endView();boardView()}
+}
+function introView(){
+  phase='intro';stop();CTL.innerHTML='';const q=Q[qi];
+  M.innerHTML=`<div class="cen"><div class="num">Câu ${qi+1} / ${Q.length}</div><div class="qq">${esc(q.q)}</div><div class="prog"><i></i></div></div>`;
+  setTimeout(questionView,3000);
+}
+async function questionView(){
+  const q=Q[qi],n=q.a.filter(a=>a&&a.trim()).length;phase='question';
+  try{await setPhase('question')}catch(e){}
+  M.innerHTML=`<div class="qv"><div class="qt">${esc(q.q)}</div><div class="mid"><div class="tm" id="tm">${q.t}</div>
+    <div class="pic" id="pic">${IMG[q.id]?`<img src="${IMG[q.id]}" alt="">`:'<div class="ph">MAZDA</div>'}</div>
+    <div class="ac"><b id="ans">0</b><span>câu trả lời</span></div></div>
+    <div class="tiles" id="tl">${q.a.slice(0,n).map((a,k)=>`<div class="tile" data-k="${k}" style="background:${SHAPES[k].c}">${SHAPES[k].svg}<span>${esc(a)}</span></div>`).join('')}</div></div>`;
+  CTL.innerHTML=`<button class="b" id="sk">Bỏ qua ▸</button>`;$('#sk').onclick=endQuestion;
+  const end=Date.now()+q.t*1000+400;clearInterval(tick);
+  tick=setInterval(()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));const t=$('#tm');if(t)t.textContent=Math.min(s,q.t);if(s<=0)endQuestion()},200);
+  startPoll(1000);
+}
+let ending=false;
+async function endQuestion(){
+  if(phase!=='question'||ending)return;ending=true;stop();phase='result';
+  try{await setPhase('result')}catch(e){}
+  let j={};try{j=await rpc('kq_host_stats',{p_id:G.id,p_key:G.key})}catch(e){}ending=false;
+  const q=Q[qi],n=q.a.filter(a=>a&&a.trim()).length,cn=j.counts||{},mx=Math.max(1,...Object.values(cn).map(Number));
+  $('#pic').innerHTML=`<div class="chart">${q.a.slice(0,n).map((a,k)=>`<div class="c${k===q.c?'':' off'}"><div class="v">${k===q.c?'✓ ':''}${SHAPES[k].svg}${cn[k]||0}</div><div class="bar" style="background:${SHAPES[k].c};height:0" data-h="${Math.round((cn[k]||0)/mx*85)}"></div></div>`).join('')}</div>`;
+  requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll('.chart .bar').forEach(b=>b.style.height=b.dataset.h+'%'),50));
+  document.querySelectorAll('.tile').forEach(t=>{if(+t.dataset.k===q.c)t.insertAdjacentHTML('beforeend','<span class="ck">✓</span>');else t.classList.add('off')});
+  $('#tm').textContent='0';
+  CTL.innerHTML=`<button class="b k" id="nx">${qi>=Q.length-1?'XEM KẾT QUẢ ▸':'TIẾP ▸'}</button>`;$('#nx').onclick=next;
+}
+async function boardView(){
+  phase='board';try{await setPhase('board')}catch(e){}
+  let j={};try{j=await rpc('kq_host_stats',{p_id:G.id,p_key:G.key})}catch(e){}
+  const top=(j.top||[]).slice(0,5);
+  M.innerHTML=`<div class="cen"><div class="board"><h2>Bảng xếp hạng</h2>${top.map((p,i)=>`<div class="br" style="animation-delay:${i*.12}s"><span>${i+1}. ${esc(p.name)}${p.streak>=3?` <span title="Trả lời đúng liên tiếp">🔥${p.streak}</span>`:''}</span><span>${p.score}</span></div>`).join('')||'<div class="br">Chưa có người chơi</div>'}</div></div>`;
+  CTL.innerHTML=`<button class="b k" id="nx">CÂU TIẾP THEO ▸</button>`;$('#nx').onclick=next;
+}
+async function endView(){
+  phase='end';stop();try{await setPhase('end')}catch(e){}
+  let j={};try{j=await rpc('kq_host_stats',{p_id:G.id,p_key:G.key})}catch(e){}
+  const t=j.top||[],P=[[1,t[1],'#c0c0c0','48vh','🥈',0.6],[0,t[0],'#f2c200','60vh','🥇',1.2],[2,t[2],'#cd7f32','38vh','🥉',0]];
+  M.innerHTML=`<div class="cen" style="justify-content:flex-start"><div class="board" style="text-align:center"><h2>${esc(TITLE)}</h2></div>
+   <div class="pod">${P.map(([i,p,c,h,m,d])=>`<div class="p"><div class="nm" style="animation-delay:${d+.6}s">${p?esc(p.name):''}</div><div class="st" style="height:${h};background:${c};color:var(--black);animation-delay:${d}s"><div class="m">${m}</div><div class="s">${p?p.score+' điểm':''}</div></div></div>`).join('')}</div></div>`;
+  CTL.innerHTML=`<button class="b" id="nw">Trò chơi mới</button>`;$('#nw').onclick=()=>{store.del('kq_host');G=null;setupView()};
+  store.del('kq_host');
+}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();const b=CTL.querySelector('.b.k')||CTL.querySelector('.b');b&&b.click()}});
+(async()=>{loadQ();IMG=await imgAll();
+  let h=null;try{h=JSON.parse(store.get('kq_host')||'null')}catch(e){}
+  if(h&&h.id&&h.qi<0){G=h;qi=-1;lobbyView()}else setupView();})();
+</script>
+</body>
+</html>
