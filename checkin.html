@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Check-in sự kiện – THACO AUTO Bắc Ninh</title>
-<meta name="theme-color" content="#00529C">
+<meta name="theme-color" content="#5c0104">
 <link rel="icon" href="icon-192.png">
 <style>
-:root{--blue:#00529C;--red:#D7191F;--ink:#1d2433;--mut:#667085;--line:#d0d5dd;--bg:#f2f5f9}
+:root{--blue:#9B0D1E;--red:#C8102E;--dark:#5c0104;--black:#141414;--ink:#141414;--mut:#5f5f5f;--line:#d4d4d4;--bg:#f3f3f3;--pale:#fbecee}
 *{box-sizing:border-box}
 body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
-.top{background:var(--blue);color:#fff;padding:18px 18px 54px;text-align:center}
+.top{background:var(--dark);color:#fff;padding:0 0 52px;text-align:center;border-bottom:3px solid var(--black)}
+.top img{display:block;width:100%;max-width:667px;height:auto;margin:0 auto}
+.top .unit{font-size:12px;font-weight:700;letter-spacing:.14em;opacity:.9;margin-top:10px}
 .brand{font-weight:800;letter-spacing:.08em;font-size:15px}
 .brand small{display:block;font-weight:500;letter-spacing:.02em;opacity:.85;font-size:12px;margin-top:2px}
 .card{background:#fff;max-width:520px;margin:-38px auto 24px;border-radius:16px;box-shadow:0 6px 24px rgba(16,24,40,.08);padding:20px 18px 22px;position:relative}
@@ -19,14 +21,15 @@ h1{font-size:20px;line-height:1.3;margin:0 0 4px;color:var(--blue)}
 label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
 label .req{color:var(--red)}
 input[type=text],input[type=tel],input[type=number],select{width:100%;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
-input:focus,select:focus{outline:2px solid #9ec5ea;border-color:var(--blue)}
+input:focus,select:focus{outline:2px solid #f0a3ab;border-color:var(--blue)}
 .seg{display:flex;gap:8px;flex-wrap:wrap}
 .seg button{flex:1 1 auto;min-width:72px;font-size:15px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
-.seg button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.seg button.on{background:var(--black);border-color:var(--black);color:#fff}
 .row{display:flex;gap:10px}.row>div{flex:1}
 .chk{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--mut);margin-top:16px;font-weight:400}
 .chk input{width:20px;height:20px;margin-top:1px;flex:none}
-.go{width:100%;margin-top:20px;font-size:17px;font-weight:700;padding:15px;border:0;border-radius:12px;background:var(--red);color:#fff}
+.go{width:100%;margin-top:20px;font-size:17px;font-weight:700;letter-spacing:.06em;padding:15px;border:0;border-radius:12px;background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--dark)}
+.go:active{transform:translateY(2px);box-shadow:0 2px 0 var(--dark)}
 .go:disabled{opacity:.6}
 .err{color:var(--red);font-size:14px;margin:10px 0 0;min-height:1px}
 .sec{font-size:13px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.04em;margin:22px 0 0;padding-top:14px;border-top:1px solid #eaecf0}
@@ -34,26 +37,26 @@ input:focus,select:focus{outline:2px solid #9ec5ea;border-color:var(--blue)}
 .ok .hi{font-size:18px;margin:6px 0 2px}
 .ticket{margin:18px auto 10px;border:2px dashed var(--blue);border-radius:14px;padding:16px 10px;max-width:280px}
 .ticket .lb{font-size:13px;font-weight:700;color:var(--blue);letter-spacing:.06em}
-.ticket .no{font-size:64px;font-weight:800;color:#12805c;line-height:1.1;font-variant-numeric:tabular-nums}
+.ticket .no{font-size:64px;font-weight:800;color:var(--blue);line-height:1.1;font-variant-numeric:tabular-nums}
 .note{font-size:14px;color:var(--mut);margin:6px 0 0}
-.tv{display:inline-block;margin-top:10px;background:#e8f1fa;color:var(--blue);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600}
+.tv{display:inline-block;margin-top:10px;background:var(--pale);color:var(--blue);border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600}
 .foot{text-align:center;color:var(--mut);font-size:12px;margin:0 0 28px}
-.hit{margin-top:8px;padding:10px 12px;border-radius:10px;background:#e8f1fa;color:var(--blue);font-size:14px;line-height:1.4}
+.hit{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--pale);color:var(--blue);font-size:14px;line-height:1.4}
 .bad{border-color:var(--red)!important;background:#fdecec!important}
 .seg.bad{outline:2px solid var(--red);outline-offset:3px;border-radius:10px;background:none!important}
-.hit.warn{background:#fff4e5;color:#9a5b00}
+.hit.warn{background:#f1f1f1;color:var(--black)}
 .gl{display:grid;gap:8px;margin-top:10px}
 .gi{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px;text-align:left;width:100%;color:var(--ink)}
 .gi .rd{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none}
-.gi.on{border-color:var(--blue);background:#e8f1fa}.gi.on .rd{border:6px solid var(--blue)}
+.gi.on{border-color:var(--blue);background:var(--pale)}.gi.on .rd{border:6px solid var(--blue)}
 .gi .n{flex:1;font-weight:600}.gi .c{font-size:13px;color:var(--mut)}
 .gi:disabled{opacity:.45}
-.gift{display:inline-block;margin-top:10px;background:#fff4e5;color:#9a5b00;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600}
+.gift{display:inline-block;margin-top:10px;background:var(--black);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600}
 .hide{display:none}
 </style>
 </head>
 <body>
-<div class="top"><div class="brand">THACO AUTO<small>Bắc Ninh</small></div></div>
+<div class="top"><img src="checkin-banner.png" alt="Mazda · THACO AUTO"><div class="unit">THACO AUTO BẮC NINH</div></div>
 <div class="card" id="box">
   <div id="load"><p class="sub" style="margin:0">Đang tải thông tin sự kiện…</p></div>
 
