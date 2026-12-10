@@ -78,7 +78,8 @@ async function poll(){
     if(!j.ok){store.del('kq_s');S=null;$('#bar').classList.add('hide');return joinView('Phòng chơi đã đóng hoặc Quý khách đã bị mời ra.')}
     off=j.now-(t0+t1)/2;if(j.phase==='question'&&doneQ===j.q)j.answered=true;cur=j;render();
   }catch(e){}
-  timer=setTimeout(poll,cur.phase==='question'?800:1200);
+  const ph=cur.phase,now=Date.now()+off;let ms=ph==='lobby'?2000:ph==='end'?6000:ph==='question'?(cur.answered||now>cur.start+cur.dur*1000?1800:700):1300;
+  timer=setTimeout(poll,ms+Math.random()*400);
 }
 function render(){
   const j=cur;$('#bsc').textContent=j.score;$('#bq').textContent=j.q>=0?`Câu ${j.q+1}/${j.nq}`:'';
@@ -86,7 +87,7 @@ function render(){
   if(j.phase==='question'){
     const now=Date.now()+off;
     if(j.answered||now>j.start+j.dur*1000){if(key!==lastKey)view(`<div class="msg"><div class="spin"></div>${j.answered?'Đã ghi nhận câu trả lời!<br>Cùng chờ kết quả nhé…':'Hết giờ!'}</div>`)}
-    else if(now<j.start){view(`<div class="msg"><div class="spin"></div>Chuẩn bị…</div>`);lastKey='';return}
+    else if(now<j.start){if(lastKey!=='wait'+j.q)view(`<div class="msg"><div class="spin"></div>Chuẩn bị…</div>`);lastKey='wait'+j.q;clearTimeout(render.t);render.t=setTimeout(render,j.start-now+30);return}
     else if(lastKey!==key){
       view(`<div class="grid">${SHAPES.slice(0,j.nch).map((s,i)=>`<button class="ans" data-i="${i}" style="background:${s.c}" aria-label="Đáp án ${s.n}">${s.svg}</button>`).join('')}</div>`);
       M.querySelectorAll('.ans').forEach(b=>b.onclick=()=>answer(+b.dataset.i));

@@ -113,7 +113,7 @@ const DEF=[
 ["Năm 1991, xe đua Mazda 787B làm nên lịch sử khi chiến thắng giải đua nào?",["24 giờ Le Mans","F1 Monaco","Rally Dakar","Indy 500"],0],
 ["Mẫu xe mui trần 2 chỗ nào của Mazda giữ kỷ lục Guinness bán chạy nhất?",["MX-5","RX-8","Mazda3","CX-3"],0]
 ].map(([q,a,c])=>({q,a,c,t:20}));
-let Q=[],TITLE='Hiểu Mazda – Rước quà liền tay',G=null,qi=-1,phase='setup',poll=0,tick=0,st={},off=0,IMG={};
+let TK=store.get('thaco_tk'),ME=null,Q=[],TITLE='Hiểu Mazda – Rước quà liền tay',G=null,qi=-1,phase='setup',poll=0,tick=0,st={},off=0,IMG={};
 // ---- ảnh lưu trong máy (IndexedDB) ----
 const idb=new Promise(r=>{try{const o=indexedDB.open('mazdaquiz',1);o.onupgradeneeded=()=>o.result.createObjectStore('img');o.onsuccess=()=>r(o.result);o.onerror=()=>r(null)}catch(e){r(null)}});
 async function imgSet(k,v){const d=await idb;if(!d)return;const t=d.transaction('img','readwrite');v?t.objectStore('img').put(v,k):t.objectStore('img').delete(k)}
@@ -121,6 +121,24 @@ async function imgAll(){const d=await idb;if(!d)return{};return new Promise(r=>{
 function saveQ(){store.set('kq_qs',JSON.stringify({title:TITLE,q:Q}))}
 function loadQ(){try{const s=JSON.parse(store.get('kq_qs')||'null');if(s&&s.q&&s.q.length){Q=s.q;TITLE=s.title||TITLE;return}}catch(e){}Q=JSON.parse(JSON.stringify(DEF))}
 const uid=()=>'i'+Math.random().toString(36).slice(2,9);
+// ---- đăng nhập (tài khoản web quản trị marketing) ----
+function loginView(err){
+  phase='login';CTL.innerHTML='';
+  M.innerHTML=`<div class="cen"><div style="background:#fff;color:#141414;border-radius:8px;padding:28px 30px;width:min(420px,90vw);text-align:left;box-shadow:0 6px 0 rgba(0,0,0,.35)">
+   <h2 style="margin:0 0 4px;color:#9B0D1E">Mazda Quiz – Đăng nhập MC</h2><p style="margin:0 0 16px;font-size:14px;color:#5f5f5f">Dùng tài khoản web quản trị marketing (Quản trị hoặc Marketing).</p>
+   <input id="lu" placeholder="Tên đăng nhập" autocomplete="username" style="width:100%;font-size:16px;padding:10px;border:1px solid #ccc;border-radius:5px;margin-bottom:10px">
+   <input id="lp" type="password" placeholder="Mật khẩu" autocomplete="current-password" style="width:100%;font-size:16px;padding:10px;border:1px solid #ccc;border-radius:5px;margin-bottom:14px">
+   <button class="b k" id="lg" style="width:100%">ĐĂNG NHẬP</button><div id="le" style="color:#c8102e;font-size:14px;margin-top:10px;min-height:18px">${esc(err||'')}</div></div></div>`;
+  $('#lu').focus();$('#lg').onclick=login;$('#lp').onkeydown=e=>{if(e.key==='Enter')login()};
+}
+async function login(){
+  const u=$('#lu').value.trim(),p=$('#lp').value;if(!u||!p){$('#le').textContent='Nhập tên đăng nhập và mật khẩu.';return}
+  $('#lg').disabled=true;
+  try{const j=await rpc('app_login',{p_login:u,p_pw:p});
+    if(!j.ok){$('#le').textContent={nouser:'Không có tài khoản này.',badpw:'Sai mật khẩu.',locked:'Tài khoản tạm khóa 10 phút do nhập sai nhiều lần.',pending:'Tài khoản đang chờ duyệt.'}[j.err]||'Chưa đăng nhập được.';$('#lg').disabled=false;return}
+    TK=j.token;store.set('thaco_tk',TK);ME=j.user;setupView();
+  }catch(e){$('#le').textContent='Mất kết nối, vui lòng thử lại.';$('#lg').disabled=false}
+}
 // ---- màn thiết lập ----
 function setupView(){
   phase='setup';CTL.innerHTML='';
@@ -128,12 +146,13 @@ function setupView(){
    <div class="row" style="display:flex;gap:10px;align-items:center"><b style="white-space:nowrap">Tên trò chơi</b><input id="tt" value="${esc(TITLE)}"></div>
    <p style="font-size:13px;color:#5f5f5f;margin:8px 0 0">Bấm vào ô ảnh (hoặc kéo thả ảnh vào) để thêm hình cho câu hỏi. Ảnh chỉ lưu trên máy tính này, không tải lên mạng, nên hãy thiết lập trên đúng máy sẽ chiếu màn hình lớn. Câu hỏi tối đa 120 ký tự, đáp án tối đa 75 ký tự.</p>
    <div id="ql"></div>
-   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="mini" id="add">+ Thêm câu</button><button class="mini" id="rst">Khôi phục 15 câu mẫu</button><span style="flex:1"></span><button class="b k" id="mk">TẠO PHÒNG CHƠI ▸</button></div></div></div>`;
+   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="mini" id="add">+ Thêm câu</button><button class="mini" id="rst">Khôi phục 15 câu mẫu</button><span style="flex:1"></span><button class="mini" id="lo">Đăng xuất</button><button class="b k" id="mk">TẠO PHÒNG CHƠI ▸</button></div></div></div>`;
   $('#tt').oninput=e=>{TITLE=e.target.value;saveQ()};
   drawQ();
   $('#add').onclick=()=>{Q.push({q:'',a:['','','',''],c:0,t:20});saveQ();drawQ()};
   $('#rst').onclick=()=>{if(confirmReset()){Q=JSON.parse(JSON.stringify(DEF));saveQ();drawQ()}};
   $('#mk').onclick=createGame;
+  $('#lo').onclick=()=>{try{rpc('app_logout',{p_token:TK})}catch(e){}store.del('thaco_tk');TK=null;loginView()};
 }
 function confirmReset(){const b=$('#rst');if(b.dataset.ok){delete b.dataset.ok;return true}b.dataset.ok=1;b.textContent='Bấm lần nữa để thay toàn bộ câu hỏi';setTimeout(()=>{delete b.dataset.ok;b.textContent='Khôi phục 15 câu mẫu'},3000);return false}
 function drawQ(){
@@ -160,9 +179,9 @@ function valid(){Q=Q.filter(x=>x.q.trim());for(const [i,x] of Q.entries()){const
 async function createGame(){
   const e=valid();if(e){alert(e);return}
   const b=$('#mk');b.disabled=true;b.textContent='Đang tạo phòng…';
-  try{const j=await rpc('kq_create',{p_title:TITLE,p_nq:Q.length});if(!j.ok)throw new Error(j.err);
+  try{const j=await rpc('kq_create',{p_token:TK,p_title:TITLE,p_nq:Q.length});if(!j.ok){if(j.err==='ROLE'){alert('Chỉ tài khoản Quản trị hoặc Marketing được tạo phòng chơi.');b.disabled=false;b.textContent='TẠO PHÒNG CHƠI ▸';return}throw new Error(j.err)}
     G={id:j.id,pin:j.pin,key:j.key};store.set('kq_host',JSON.stringify({...G,qi:-1}));qi=-1;lobbyView();
-  }catch(x){b.disabled=false;b.textContent='TẠO PHÒNG CHƠI ▸';alert('Chưa tạo được phòng chơi. Kiểm tra mạng và thử lại.')}
+  }catch(x){b.disabled=false;b.textContent='TẠO PHÒNG CHƠI ▸';if(String(x).includes('HTTP 4')){store.del('thaco_tk');TK=null;return loginView('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.')}alert('Chưa tạo được phòng chơi. Kiểm tra mạng và thử lại.')}
 }
 // ---- sảnh chờ ----
 const JOIN=()=>new URL('index.html?pin='+G.pin,location.href).href;
@@ -204,14 +223,14 @@ function introView(){
 }
 async function questionView(){
   const q=Q[qi],n=q.a.filter(a=>a&&a.trim()).length;phase='question';
-  try{await setPhase('question')}catch(e){}
+  let sv=null;try{const t0=Date.now();sv=await setPhase('question');const t1=Date.now();if(sv&&sv.now)off=sv.now-(t0+t1)/2}catch(e){}
   M.innerHTML=`<div class="qv"><div class="qt">${esc(q.q)}</div><div class="mid"><div class="tm" id="tm">${q.t}</div>
     <div class="pic" id="pic">${IMG[q.id]?`<img src="${IMG[q.id]}" alt="">`:'<div class="ph">MAZDA</div>'}</div>
     <div class="ac"><b id="ans">0</b><span>câu trả lời</span></div></div>
     <div class="tiles" id="tl">${q.a.slice(0,n).map((a,k)=>`<div class="tile" data-k="${k}" style="background:${SHAPES[k].c}">${SHAPES[k].svg}<span>${esc(a)}</span></div>`).join('')}</div></div>`;
   CTL.innerHTML=`<button class="b" id="sk">Bỏ qua ▸</button>`;$('#sk').onclick=endQuestion;
-  const end=Date.now()+q.t*1000+400;clearInterval(tick);
-  tick=setInterval(()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));const t=$('#tm');if(t)t.textContent=Math.min(s,q.t);if(s<=0)endQuestion()},200);
+  const end=(sv&&sv.start?sv.start-off:Date.now()+1500)+q.t*1000;clearInterval(tick);
+  tick=setInterval(()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));if(end-Date.now()>q.t*1000){const t=$('#tm');if(t)t.textContent='…';return}const t=$('#tm');if(t)t.textContent=Math.min(s,q.t);if(s<=0)endQuestion()},200);
   startPoll(1000);
 }
 let ending=false;
@@ -245,7 +264,10 @@ async function endView(){
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;if(e.key===' '||e.key==='Enter'||e.key==='ArrowRight'){e.preventDefault();const b=CTL.querySelector('.b.k')||CTL.querySelector('.b');b&&b.click()}});
 (async()=>{loadQ();IMG=await imgAll();
   let h=null;try{h=JSON.parse(store.get('kq_host')||'null')}catch(e){}
-  if(h&&h.id&&h.qi<0){G=h;qi=-1;lobbyView()}else setupView();})();
+  if(h&&h.id&&h.qi<0){G=h;qi=-1;return lobbyView()}
+  if(!TK)return loginView();
+  try{const m=await rpc('app_me',{p_token:TK});if(m&&(m.st==='ok'||m.ok)){ME=m;return setupView()}}catch(e){}
+  store.del('thaco_tk');TK=null;loginView();})();
 </script>
 </body>
 </html>
