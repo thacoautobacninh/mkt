@@ -208,8 +208,9 @@ function onStats(){
 async function kick(n,d){if(!d.dataset.ok){d.dataset.ok=1;d.style.background='#e21b3c';d.style.color='#fff';setTimeout(()=>{delete d.dataset.ok;d.style.background='';d.style.color=''},2500);return}
   try{await rpc('kq_kick',{p_id:G.id,p_key:G.key,p_name:n});d.remove()}catch(e){}}
 // ---- luồng chơi ----
-async function setPhase(p,x){const q=Q[qi]||{};const n=(q.a||[]).filter(a=>a&&a.trim()).length;
-  const j=await rpc('kq_host_set',{p_id:G.id,p_key:G.key,p_phase:p,p_q:qi,p_dur:q.t||20,p_correct:q.c||0,p_nch:Math.max(2,n)});
+async function setPhase(p,lead){const q=Q[qi]||{};const n=(q.a||[]).filter(a=>a&&a.trim()).length;
+  const a={p_id:G.id,p_key:G.key,p_phase:p,p_q:qi,p_dur:q.t||20,p_correct:q.c||0,p_nch:Math.max(2,n)};if(lead)a.p_lead=lead;
+  const j=await rpc('kq_host_set',a);
   store.set('kq_host',JSON.stringify({...G,qi}));return j}
 function next(){
   if(phase==='lobby'||phase==='board'){qi++;if(qi>=Q.length)return endView();introView()}
@@ -219,11 +220,16 @@ function next(){
 function introView(){
   phase='intro';stop();CTL.innerHTML='';const q=Q[qi];
   M.innerHTML=`<div class="cen"><div class="num">Câu ${qi+1} / ${Q.length}</div><div class="qq">${esc(q.q)}</div><div class="prog"><i></i></div></div>`;
-  setTimeout(questionView,3000);
+  // Báo câu hỏi cho điện thoại ngay từ đầu đoạn giới thiệu: điện thoại nhận trước, hiện 4 ô đúng lúc màn hình lớn hiện câu hỏi
+  const my=qi,t0=Date.now();introSv=null;
+  setPhase('question',3000).then(sv=>{const t1=Date.now();if(sv&&sv.ok&&sv.start){off=sv.now-(t0+t1)/2;introSv=sv}}).catch(()=>{})
+    .finally(()=>{if(qi!==my||phase!=='intro')return;const w=introSv?Math.max(0,introSv.start-off-Date.now()):Math.max(0,3000-(Date.now()-t0));setTimeout(questionView,w)});
 }
+let introSv=null;
 async function questionView(){
   const q=Q[qi],n=q.a.filter(a=>a&&a.trim()).length;phase='question';
-  let sv=null;try{const t0=Date.now();sv=await setPhase('question');const t1=Date.now();if(sv&&sv.now)off=sv.now-(t0+t1)/2}catch(e){}
+  let sv=introSv;introSv=null;
+  if(!sv){try{const t0=Date.now();sv=await setPhase('question');const t1=Date.now();if(sv&&sv.now)off=sv.now-(t0+t1)/2}catch(e){}}
   M.innerHTML=`<div class="qv"><div class="qt">${esc(q.q)}</div><div class="mid"><div class="tm" id="tm">${q.t}</div>
     <div class="pic" id="pic">${IMG[q.id]?`<img src="${IMG[q.id]}" alt="">`:'<div class="ph">MAZDA</div>'}</div>
     <div class="ac"><b id="ans">0</b><span>câu trả lời</span></div></div>
