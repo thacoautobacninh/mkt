@@ -228,7 +228,7 @@ $('#f').addEventListener('submit',async e=>{
   const b=$('#go');b.disabled=true;b.textContent='Đang check-in…';
   try{const j=await rpc('app_ci_submit',{p_ev:EV,p});
     if(!j.ok){if(j.gifts)drawGifts(j.gifts.map(g=>({...g,con:+g.con})));err.textContent=j.err==='GPLX'?'Số giấy phép lái xe chưa đúng.':j.err==='CCCD'?'Số CCCD chưa đúng (12 số).':j.err==='GIFT_OUT'?'Món quà Quý khách chọn vừa hết, vui lòng chọn món khác.':j.err==='GIFT_REQ'?'Vui lòng chọn 1 món quà tặng.':j.err==='OFF'?'Check-in hiện đã đóng. Vui lòng liên hệ lễ tân.':j.err==='PHONE'?'Số điện thoại chưa đúng.':'Chưa check-in được, vui lòng thử lại hoặc liên hệ lễ tân.';return}
-    store.set('ci_'+EV,JSON.stringify({...j,quac:'',ten,sdt,xh:segs.xh||'',tm:now()}));showDone(j,ten);
+    const sv={...j,quac:j.quac||'',ten,sdt,xh:segs.xh||'',tm:now()};store.set('ci_'+EV,JSON.stringify(sv));if(sv.quac)showGot(sv);else showDone(j,ten);
   }catch(x){err.textContent='Mất kết nối. Vui lòng thử lại.'}
   finally{b.disabled=false;b.textContent='CHECK-IN'}
 });
