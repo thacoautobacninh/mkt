@@ -108,12 +108,6 @@ input:focus,select:focus{outline:2px solid #f0a3ab;border-color:var(--blue)}
     <label for="nguon">Quý khách biết sự kiện qua <span class="req">*</span></label>
     <select id="nguon"><option value="">Chọn</option><option>Tư vấn bán hàng mời</option><option>Facebook / Zalo</option><option>Người quen giới thiệu</option><option>Đi ngang qua showroom</option><option>Khác</option></select>
 
-    <div id="gbox" class="hide">
-      <div class="sec">Chọn quà tặng <span class="req">*</span></div>
-      <p class="sub" style="margin:6px 0 0">Quý khách chọn 1 món quà</p>
-      <div id="gl" class="gl"></div>
-    </div>
-
     <label class="chk"><input type="checkbox" id="dy" checked><span>Tôi đồng ý để THACO AUTO Bắc Ninh lưu thông tin trên (kể cả số CCCD, số giấy phép lái xe) nhằm tư vấn sản phẩm, đăng ký lái thử, làm thủ tục mua xe và gửi chương trình ưu đãi. Thông tin chỉ dùng nội bộ, không chia sẻ cho bên thứ ba. <span class="req">*</span></span></label>
 
     <p class="err" id="err"></p>
@@ -126,7 +120,22 @@ input:focus,select:focus{outline:2px solid #f0a3ab;border-color:var(--blue)}
     <div class="ticket"><div class="no">✓</div><div class="lb">CHECK-IN THÀNH CÔNG</div><div class="note" id="tm"></div></div>
     <div id="tv" class="tv hide"></div>
     <div><div id="gq" class="gift hide"></div></div>
-    <p class="note" style="margin-top:14px">Vui lòng đưa màn hình này cho lễ tân để nhận quà check-in.</p>
+    <p class="note hide" id="nx" style="margin-top:14px"><b>Để nhận quà:</b> Quý khách quét lại mã QR này tại quầy lễ tân.</p>
+    <p class="note" id="nx0" style="margin-top:14px">Vui lòng đưa màn hình này cho lễ tân.</p>
+  </div>
+
+  <div id="claim" class="hide">
+    <h1 id="chi">Nhận quà tặng</h1>
+    <p class="sub">Quý khách đã check-in. Vui lòng chọn 1 món quà và bấm NHẬN QUÀ khi đang ở quầy lễ tân.</p>
+    <div id="gl" class="gl"></div>
+    <p class="err" id="cerr"></p>
+    <button class="go" id="cgo" type="button">NHẬN QUÀ</button>
+  </div>
+
+  <div id="got" class="ok hide">
+    <h1 id="ghi">Cảm ơn Quý khách!</h1>
+    <div class="ticket"><div class="no">🎁</div><div class="lb">ĐÃ NHẬN QUÀ</div><div class="note" id="gname" style="font-size:17px;font-weight:700;color:var(--ink);margin-top:6px"></div><div class="note" id="gtm"></div></div>
+    <p class="note" style="margin-top:14px">Vui lòng đưa màn hình này cho lễ tân để nhận quà.</p>
   </div>
 
   <div id="off" class="hide"><h1>Check-in chưa mở</h1><p class="sub" id="offm" style="margin:0">Mã QR này chưa được mở hoặc sự kiện đã kết thúc. Quý khách vui lòng liên hệ lễ tân tại showroom.</p></div>
@@ -144,26 +153,41 @@ async function rpc(fn,args){
 }
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const segs={};let GID='';
-function drawGifts(G){const box=$('#gbox'),avail=G.filter(g=>g.con>0);
-  if(!avail.length){box.classList.add('hide');GID='';return}
+let GIFTS=[];
+function drawGifts(G){GIFTS=G;const avail=G.filter(g=>g.con>0);
   if(GID&&!avail.some(g=>g.id===GID))GID='';
-  box.classList.remove('hide');
   $('#gl').innerHTML=G.map(g=>`<button type="button" class="gi${g.id===GID?' on':''}" data-g="${g.id}"${g.con>0?'':' disabled'}><span class="rd"></span><span class="n"></span><span class="c">${g.con>0?'Còn '+g.con:'Đã hết'}</span></button>`).join('');
   $('#gl').querySelectorAll('.gi').forEach((b,i)=>{b.querySelector('.n').textContent=G[i].ten;b.onclick=()=>{GID=b.dataset.g;$('#gl').querySelectorAll('.gi').forEach(x=>x.classList.toggle('on',x===b))}});
-  drawGifts.need=true}
+}
 document.querySelectorAll('.seg').forEach(g=>{g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   const on=b.classList.contains('on');g.querySelectorAll('button').forEach(x=>x.classList.remove('on'));
   if(!on){b.classList.add('on');segs[g.dataset.name]=b.dataset.v}else delete segs[g.dataset.name];
   if(g.dataset.name==='lt')$('#gplxBox').classList.toggle('hide',segs.lt!=='Có')})});
 $('#dx').innerHTML='<option value="">Chọn</option>'+MODELS.map(m=>`<option>${m}</option>`).join('');
-function show(id){['#load','#f','#done','#off'].forEach(s=>$(s).classList.add('hide'));$(id).classList.remove('hide')}
+function show(id){['#load','#f','#done','#off','#claim','#got'].forEach(s=>$(s).classList.add('hide'));$(id).classList.remove('hide')}
 function showDone(j,ten){
   const xh=j.xh||segs.xh||'';$('#hi').textContent='Chào mừng '+(xh?xh+' ':'')+(ten||'Quý khách')+'!';
   $('#tm').textContent=j.tm||new Date().toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
   if(j.moi&&j.tvn){$('#tv').textContent='Tư vấn bán hàng của Quý khách: '+j.tvn;$('#tv').classList.remove('hide')}
-  if(j.quac){$('#gq').textContent='🎁 Quà tặng: '+j.quac;$('#gq').classList.remove('hide')}
+  const hasG=GIFTS.some(g=>g.con>0);$('#nx').classList.toggle('hide',!hasG);$('#nx0').classList.toggle('hide',hasG);
   show('#done');window.scrollTo(0,0);
 }
+const now=()=>new Date().toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'});
+function showGot(s){$('#ghi').textContent='Cảm ơn '+(s.xh?s.xh+' ':'')+(s.ten||'Quý khách')+'!';$('#gname').textContent=s.quac||'';$('#gtm').textContent=s.qtm||'';show('#got');window.scrollTo(0,0)}
+function showClaim(s){$('#chi').textContent='Nhận quà – '+(s.xh?s.xh+' ':'')+(s.ten||'Quý khách');$('#cerr').textContent='';show('#claim');window.scrollTo(0,0)}
+// Lần quét thứ 2: đã check-in trên máy này (hoặc đã nhập SĐT đã check-in) -> nhận quà
+function route(s){if(s.quac)return showGot(s);if(GIFTS.some(g=>g.con>0))return showClaim(s);return showDone(s,s.ten)}
+$('#cgo').onclick=async()=>{const err=$('#cerr'),b=$('#cgo');err.textContent='';
+  if(!GID){err.textContent='Vui lòng chọn 1 món quà.';return}
+  const s=JSON.parse(store.get('ci_'+EV)||'{}');if(!s.sdt){err.textContent='Không tìm thấy thông tin check-in. Vui lòng liên hệ lễ tân.';return}
+  b.disabled=true;b.textContent='Đang xác nhận…';
+  try{const j=await rpc('app_ci_gift_claim',{p_ev:EV,p_sdt:s.sdt,p_gid:GID});
+    if(!j.ok){if(j.gifts)drawGifts(j.gifts.map(g=>({...g,con:+g.con})));
+      if(j.err==='DONE'&&j.quac){s.quac=j.quac;s.qtm=j.qtm||'';store.set('ci_'+EV,JSON.stringify(s));return showGot(s)}
+      err.textContent=j.err==='GIFT_OUT'?'Món quà Quý khách chọn vừa hết, vui lòng chọn món khác.':j.err==='NOT_CI'?'Số điện thoại này chưa check-in. Vui lòng check-in trước.':j.err==='OFF'?'Check-in hiện đã đóng. Vui lòng liên hệ lễ tân.':'Chưa nhận quà được, vui lòng thử lại hoặc liên hệ lễ tân.';return}
+    s.quac=j.quac;s.qtm=j.qtm||now();store.set('ci_'+EV,JSON.stringify(s));showGot(s);
+  }catch(x){err.textContent='Mất kết nối. Vui lòng thử lại.'}
+  finally{b.disabled=false;b.textContent='NHẬN QUÀ'}};
 async function init(){
   if(!EV){$('#offm').textContent='Mã QR không hợp lệ. Quý khách vui lòng liên hệ lễ tân tại showroom.';return show('#off')}
   try{const j=await rpc('app_ci_info',{p_ev:EV});
@@ -171,7 +195,7 @@ async function init(){
     $('#evt').textContent=j.ten||'Check-in sự kiện';
     $('#evs').textContent=[j.sr,j.tg?'Ngày '+j.tg:''].filter(Boolean).join(' · ');
     drawGifts(j.gifts||[]);
-    const saved=store.get('ci_'+EV);if(saved){try{const s=JSON.parse(saved);return showDone(s,s.ten)}catch(e){}}
+    const saved=store.get('ci_'+EV);if(saved){try{const s=JSON.parse(saved);return route(s)}catch(e){}}
     show('#f');
   }catch(e){$('#offm').textContent='Không kết nối được máy chủ. Quý khách vui lòng kiểm tra mạng và tải lại trang.';show('#off')}
 }
@@ -194,18 +218,17 @@ $('#f').addEventListener('submit',async e=>{
     [!segs.lt,seg('lt'),'Vui lòng cho biết Quý khách có muốn lái thử không.'],
     [segs.lt==='Có'&&!/^[0-9A-Z]{8,15}$/.test(gp),'#gplx','Vui lòng nhập số giấy phép lái xe để đăng ký lái thử.'],
     [!$('#nguon').value,'#nguon','Vui lòng chọn Quý khách biết sự kiện qua đâu.'],
-    [drawGifts.need&&!$('#gbox').classList.contains('hide')&&!GID,'#gl','Vui lòng chọn 1 món quà tặng.'],
     [!$('#dy').checked,'#dy','Vui lòng tích đồng ý để THACO AUTO lưu thông tin và hoàn tất check-in.']];
   const miss=CK.filter(c=>c[0]);
   if(miss.length){miss.forEach(c=>{const el=typeof c[1]==='string'?$(c[1]):c[1];el&&el.classList.add('bad')});
     const f=miss[0],el=typeof f[1]==='string'?$(f[1]):f[1];err.textContent=f[2]+(miss.length>1?' (còn '+miss.length+' mục chưa điền, đánh dấu đỏ)':'');
     el&&el.scrollIntoView({block:'center'});if(el&&el.focus&&/INPUT|SELECT/.test(el.tagName))setTimeout(()=>el.focus({preventScroll:true}),300);return}
-  const p={qg:GID,cccd:cc,gplx:segs.lt==='Có'?gp:'',ten,sdt,xh:segs.xh||'',ns:$('#ns').value,tinh:$('#tinh').value,dc:$('#dc').value.trim(),dx:$('#dx').value,
+  const p={qg:'',cccd:cc,gplx:segs.lt==='Có'?gp:'',ten,sdt,xh:segs.xh||'',ns:$('#ns').value,tinh:$('#tinh').value,dc:$('#dc').value.trim(),dx:$('#dx').value,
     xe_dung:$('#xe_dung').value,tgm:segs.tgm||'',htm:segs.htm||'',lt:segs.lt||'',nguon:$('#nguon').value,dy:$('#dy').checked?'Đồng ý':'Không'};
   const b=$('#go');b.disabled=true;b.textContent='Đang check-in…';
   try{const j=await rpc('app_ci_submit',{p_ev:EV,p});
     if(!j.ok){if(j.gifts)drawGifts(j.gifts.map(g=>({...g,con:+g.con})));err.textContent=j.err==='GPLX'?'Số giấy phép lái xe chưa đúng.':j.err==='CCCD'?'Số CCCD chưa đúng (12 số).':j.err==='GIFT_OUT'?'Món quà Quý khách chọn vừa hết, vui lòng chọn món khác.':j.err==='GIFT_REQ'?'Vui lòng chọn 1 món quà tặng.':j.err==='OFF'?'Check-in hiện đã đóng. Vui lòng liên hệ lễ tân.':j.err==='PHONE'?'Số điện thoại chưa đúng.':'Chưa check-in được, vui lòng thử lại hoặc liên hệ lễ tân.';return}
-    store.set('ci_'+EV,JSON.stringify({...j,ten,xh:segs.xh||'',tm:new Date().toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'})}));showDone(j,ten);
+    store.set('ci_'+EV,JSON.stringify({...j,quac:'',ten,sdt,xh:segs.xh||'',tm:now()}));showDone(j,ten);
   }catch(x){err.textContent='Mất kết nối. Vui lòng thử lại.'}
   finally{b.disabled=false;b.textContent='CHECK-IN'}
 });
@@ -225,8 +248,11 @@ async function lookup(){
     if(j.xh&&!segs.xh){setSeg('xh',j.xh);auto.xh=j.xh}
     const m=MODELS.find(x=>(j.xe||'').toLowerCase().includes(x.toLowerCase().replace(' thế hệ mới','')));if(m){$('#dx').value=m}
     hit.className='hit'+(j.ci?' warn':'');
-    hit.textContent=j.ci?'Số điện thoại này đã check-in. Quý khách vẫn có thể cập nhật thông tin và bấm CHECK-IN.'
+    hit.textContent=j.ci?(j.quac?'Số điện thoại này đã check-in và đã nhận quà ('+j.quac+').':'Số điện thoại này đã check-in.')
       :'Chào mừng Quý khách mời'+(j.tvn?' của tư vấn bán hàng '+j.tvn:'')+'! Thông tin đã được điền sẵn, Quý khách vui lòng kiểm tra lại.';
+    if(j.ci){const s={ten:cap(j.ten||''),sdt:ph,xh:j.xh||'',quac:j.quac||'',qtm:j.qtm||''};
+      const b=document.createElement('button');b.type='button';b.className='go';b.style.marginTop='10px';b.textContent=s.quac?'XEM PHIẾU NHẬN QUÀ':'CHUYỂN SANG NHẬN QUÀ';
+      b.onclick=()=>{store.set('ci_'+EV,JSON.stringify(s));route(s)};hit.appendChild(b)}
   }catch(e){}
 }
 document.addEventListener('input',e=>{const el=e.target.closest('.bad');if(el)el.classList.remove('bad')});document.addEventListener('click',e=>{const g=e.target.closest('.seg.bad,.gl.bad');if(g)g.classList.remove('bad')});
