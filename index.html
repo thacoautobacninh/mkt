@@ -1091,9 +1091,13 @@ function dmEdit(){const y=SY(),m=f.rp==='Tháng'||!f.rp?(f.m||CURM()):CURM(),d=$
   $('#dm_del').onclick=()=>{if(!confirm($('#dm_del').textContent+'? Khấu hao của '+($('#dm_sc').value==='on'?'các tháng này':'các tháng đã chọn')+' sẽ về 0.'))return;apply({},'Đã xóa khấu hao xe demo')};
   $('#dm_s').onclick=()=>{const v={};d.querySelectorAll('[data-dm]').forEach(i=>{const n=num(i.value);if(n)v[i.dataset.dm]=n});apply(v,'Đã lưu khấu hao xe demo')};
   load(m);info()}
+function xdExport(){const m=f.m||CURM(),y=SY(),ym=ymK(y,m),L=XD().filter(c=>bm(c.th)||me.r==='admin'),fy=k=>k?k.split('-').reverse().join('/'):'';if(!L.length)return toast('Chưa có xe demo để xuất.');
+  const R=L.map((c,i)=>{const v=xdV1(c,ym),e=xdEnd(c);return [i+1,srN(c.sr),c.th||'',c.dx||'',c.nsx||'',c.ndk||'',c.mau||'',c.bs||'',c.ng||'',fy(c.tu),e?fy(e):'nay',c.st||'',v||0,xdAcc(c,ym)||0,c.qsd?'Đã chuyển xe QSD từ '+fy(c.qsd):'Xe demo']});
+  R.push(['','TỔNG','','','','','','',L.reduce((a,c)=>a+(+c.ng||0),0)||'','','','',L.reduce((a,c)=>a+xdV1(c,ym),0),L.reduce((a,c)=>a+(xdAcc(c,ym)||0),0),'']);
+  saveFile('Danh-sach-xe-demo-T'+m+'-'+y+'.csv',csvT([['STT','Showroom','Thương hiệu','Loại xe','Năm SX','Năm ĐK','Màu','Biển số','Nguyên giá tính KH','Khấu hao từ','Đến','Số tháng KH','Khấu hao tháng '+m+'/'+y,'Lũy kế đến '+m+'/'+y,'Trạng thái'],...R]));toast('Đã xuất '+L.length+' xe demo.')}
 function xdV(){const ed=['admin','marketing'].includes(me.r),m=f.m||CURM(),y=SY(),ym=ymK(y,m),L=XD().filter(c=>bm(c.th)||me.r==='admin'),fy=k=>k?k.split('-').reverse().join('/'):'',oldK=DX.__DEMO?[...new Set(Object.values(DX.__DEMO).flatMap(v=>Object.keys(v)))]:[],hasK=new Set(XD().map(c=>c.sr+'|'+c.th)),oldLeft=oldK.filter(k=>!hasK.has(k)),old=oldK.length;
   const tot=L.reduce((a,c)=>a+xdV1(c,ym),0),act=L.filter(c=>xdV1(c,ym)>0).length,nq=L.filter(c=>c.qsd).length;
-  return `<div class="bar"><span class="months">${MON(m)}</span><span class="sp"></span>${ed?'<button class="btn pri" data-act="xdadd">+ Thêm xe demo</button>':''}</div>
+  return `<div class="bar"><span class="months">${MON(m)}</span><span class="sp"></span><button class="btn" data-act="xdx">Xuất Excel</button>${ed?'<button class="btn pri" data-act="xdadd">+ Thêm xe demo</button>':''}</div>
   <div class="stats">${stat('Xe demo đang quản lý',L.length-nq)}${stat('Đã chuyển xe QSD',nq)}${stat('Đang tính khấu hao tháng '+m+'/'+y,act)}${stat('Khấu hao tháng '+m+'/'+y,money(tot)+' đ')}</div>
   ${old&&ed?`<div class="panel" style="border-left:4px solid #f59e0b;margin:8px 0"><b>Còn bảng khấu hao cũ</b> (nhập theo showroom - thương hiệu). ${oldLeft.length?'Các ô chưa có xe trong danh sách vẫn được cộng vào báo cáo: '+esc(oldLeft.map(k=>k.replace('Showroom ','').replace('|',' - ')).join(', '))+'.':'Tất cả các ô đã có xe trong danh sách nên bảng cũ <b>không còn được cộng</b> vào báo cáo.'} ${oldLeft.length?'<button class="btn" data-act="xdmig" style="margin-left:6px">Chuyển các ô còn lại thành dòng xe</button>':''}<button class="btn" data-act="xdold" style="margin-left:6px;color:var(--badt)">Xóa bảng cũ</button></div>`:''}
   <div class="wrap"><table class="xdt" style="min-width:1150px;width:100%;table-layout:fixed"><colgroup><col style="width:7%"><col style="width:7%"><col style="width:10%"><col style="width:5%"><col style="width:5%"><col style="width:6%"><col style="width:6%"><col style="width:9%"><col style="width:11%"><col style="width:9%"><col style="width:9%"><col style="width:8%"><col style="width:8%"></colgroup><tr><th>Showroom</th><th>Thương hiệu</th><th>Loại xe</th><th>Năm SX</th><th>Năm ĐK</th><th>Màu</th><th>Biển số</th><th style="text-align:right">Nguyên giá tính KH</th><th>Thời gian khấu hao</th><th style="text-align:right">Khấu hao tháng ${m}/${y}</th><th style="text-align:right">Lũy kế đến ${m}/${y}</th><th>Trạng thái</th><th></th></tr>
@@ -2305,6 +2309,7 @@ addEventListener('click',e=>{
   if(b.dataset.act==='lthclr'){delete f.lth;delete f.ldx;f.ltho=1;return render()}
   if(b.dataset.act==='tcclr'){f.tcf={};f.pg=1;return render()}
   if(b.dataset.act==='cstx')return costExport();
+  if(b.dataset.act==='xdx')return xdExport();
   if(b.dataset.act==='rpx')return rpExport(b.dataset.v);
   if(b.dataset.act==='rpp')return rpPrint();
   if(b.dataset.act==='rclr'){['rp','qq','d1','d2','rq','rhm','rhs','rhmo','rth','rtho','rlo','rlos','rloo'].forEach(k=>delete f[k]);return render()}if(b.dataset.act==='rloclr'){f.rlos=[];return render()}
