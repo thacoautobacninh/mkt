@@ -91,6 +91,8 @@ table,td,th{-webkit-user-select:text;user-select:text}@media(max-width:760px){#d
 .xdt td,.xdt th{white-space:normal;overflow-wrap:anywhere;vertical-align:top}
 .plall td,.plall th{white-space:normal;overflow-wrap:anywhere}
 
+/* Giao xe */
+.gxcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.gxh{font-weight:700;text-align:center;color:var(--mut);font-size:12px;padding:4px}.gxd{background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:96px;padding:4px;cursor:pointer;display:flex;flex-direction:column;gap:3px}.gxd:hover{border-color:var(--brand)}.gxd.td{box-shadow:inset 0 0 0 2px var(--brand)}.gxn{font-size:12px;font-weight:700;color:var(--mut)}.gxc{all:unset;cursor:pointer;display:block;background:var(--head);border-left:4px solid #64748b;border-radius:5px;padding:3px 6px;font-size:12px;line-height:1.3}.gxc span{color:var(--mut)}.gxc.hy{opacity:.45;text-decoration:line-through}.gxs{font-style:normal;font-size:10.5px;font-weight:700;padding:0 5px;border-radius:8px;background:var(--info);color:var(--brand)}.gxs.warn{background:var(--warn);color:var(--warnt)}.gxs.ok{background:var(--ok);color:var(--okt)}.gxs.bad{background:var(--bad);color:var(--badt)}
 /* Nút "Thao tác" to, dễ bấm */
 .btn.amb{padding:8px 16px!important;font-size:14px!important;font-weight:600!important;min-height:38px;min-width:112px!important;border-radius:8px}
 </style>
@@ -115,8 +117,8 @@ table,td,th{-webkit-user-select:text;user-select:text}@media(max-width:760px){#d
 const CURM=()=>new Date().getMonth()+1;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const NAV=[['cskh','Quản trị CSKH'],['task','Giao việc'],['leads','Quản lý Data'],['events','Quản trị sự kiện'],['sign','Đề xuất'],['costs','Chi phí'],['demo','Xe demo'],['avp','Quản lý AVP'],['tt','Kế hoạch'],['docs','Tài liệu'],['policies','Quy trình - Quy định'],['users','Tài khoản']];
-const TOPS={task:['Việc của tôi','Tất cả việc','Kanban','Báo cáo','Lịch tháng'],cskh:['Khách hàng','Hoạt động CSKH'],leads:['Danh sách data','Phân bổ data','Báo cáo data','Trả lời fanpage'],events:[],team:[],docs:[],policies:[],sign:[],users:[],costs:['Nhập chi phí','Báo cáo chi phí'],demo:[],avp:[],tt:['Kế hoạch hoạt động','Chỉ tiêu & nội dung','Tờ trình tháng','Tổng hợp các tháng']};
+const NAV=[['cskh','Quản trị CSKH'],['task','Giao việc'],['leads','Quản lý Data'],['events','Quản trị sự kiện'],['gx','Giao xe'],['sign','Đề xuất'],['costs','Chi phí'],['demo','Xe demo'],['avp','Quản lý AVP'],['tt','Kế hoạch'],['docs','Tài liệu'],['policies','Quy trình - Quy định'],['users','Tài khoản']];
+const TOPS={task:['Việc của tôi','Tất cả việc','Kanban','Báo cáo','Lịch tháng'],cskh:['Khách hàng','Hoạt động CSKH'],leads:['Danh sách data','Phân bổ data','Báo cáo data','Trả lời fanpage'],events:[],gx:['Lịch tháng','Danh sách'],team:[],docs:[],policies:[],sign:[],users:[],costs:['Nhập chi phí','Báo cáo chi phí'],demo:[],avp:[],tt:['Kế hoạch hoạt động','Chỉ tiêu & nội dung','Tờ trình tháng','Tổng hợp các tháng']};
 let view='cskh',tab=0,f={},brand='Tất cả thương hiệu';const PC=['KIA','MAZDA','PEUGEOT','BMW','MINI','JEEP','RAM'],CV=['Xe Tải','Xe Bus'],DV=['DVPT xe Du lịch','DVPT xe Tải Bus'],ALL=[...PC,...CV,...DV],bm=t=>(!me||me.r==='admin'||myB().includes(t))&&(brand==='Tất cả thương hiệu'||brand===t||(brand==='Tất cả xe du lịch'&&PC.includes(t))||(brand==='Tất cả xe thương mại'&&CV.includes(t))||(brand==='Tất cả DVPT'&&DV.includes(t)));
 /* Dữ liệu mẫu */
 let customers=[
@@ -334,7 +336,7 @@ const TV=[];SRC.forEach(g=>g[2].split(';').forEach(n=>TV.push({u:'tv'+TV.length,
 TV.forEach(t=>{const p=t.ph;t.bs=/KIA[ -]+MAZDA|^Phòng KM|^KM /i.test(p)?['KIA','MAZDA']:/Peugeot/.test(p)?['PEUGEOT']:/Mazda/.test(p)?['MAZDA']:/BMW/.test(p)?['BMW']:[]});TV[0].bs=['KIA'];{const h=TV.find(t=>t.n==='Đinh Văn Hiếu');if(h)h.bs=['KIA','MAZDA','PEUGEOT']}
 const myB=()=>me.r==='sales'?((TV.find(t=>t.u===me.u)||{}).bs||[]):me.r==='marketing'||(me.r==='mgr'&&me.gd)?(me.bs||[]):ALL;
 let me=null;
-const can=k=>me&&(k==='task'?me.r==='admin':me.r==='admin'||me.r==='marketing'||(me.r==='sales'&&['cskh','leads','events','docs','policies'].includes(k))||(me.r==='mgr'&&['cskh','leads','events','team','docs','policies'].includes(k)));
+const can=k=>me&&(k==='gx'?me.r==='admin':k==='task'?me.r==='admin':me.r==='admin'||me.r==='marketing'||(me.r==='sales'&&['cskh','leads','events','docs','policies'].includes(k))||(me.r==='mgr'&&['cskh','leads','events','team','docs','policies'].includes(k)));
 const vis=c=>me.r==='sales'?c.tv===me.u:me.r==='mgr'?scU(c.tv):true;
 const scT=t=>me&&me.r==='mgr'?(me.gd?(t.bs||[]).some(b=>(me.bs||[]).includes(b)):(t.sr===me.sr&&(!me.ph||t.ph===me.ph))):me&&me.r==='marketing'?(myB().some(b=>(t.bs||[]).includes(b))||LD.some(l=>l.tv===t.u&&myB().includes(l.th))):true,TVS=()=>TV.filter(scT),scU=u=>{const t=TV.find(x=>x.u===u);return !!t&&scT(t)};
 customers.forEach(c=>c.tv='tuvan1');[['KH001','tld','2015-11-22'],['KH002','sinh','1980-11-25'],['KH003','tld','2018-11-30'],['KH004','sinh','1990-11-21'],['KH005','sinh','1985-12-02']].forEach(([m,k,v])=>{const c=customers.find(x=>x.ma===m);if(c)c[k]=v});
@@ -475,6 +477,7 @@ function ldDetail(id){const l=LD.find(x=>x.id===+id);if(!l)return;const ro=me.r=
  draw();if(!d.open)d.showModal()}
 document.addEventListener('change',e=>{const t=e.target;if(t&&(t.type==='date'||t.type==='month')&&t.value&&+t.value.slice(0,4)<1900)e.stopImmediatePropagation()},true);
 document.addEventListener('click',e=>{const x=e.target.closest('[data-ldv]');if(x&&me)ldDetail(x.dataset.ldv)});
+document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('div[data-gxa]');if(g&&me&&!e.target.closest('button'))gxForm(0,g.dataset.gxa)});
 (function(){let tp=null;const hide=()=>{if(tp)tp.style.display='none'};document.addEventListener('mousemove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t)return hide();if(!tp){tp=document.createElement('div');tp.style.cssText='position:fixed;z-index:9999;pointer-events:none;background:#111827;color:#fff;font-size:12px;padding:6px 9px;border-radius:6px;max-width:320px;box-shadow:0 4px 14px rgba(0,0,0,.2)';document.body.appendChild(tp)}tp.textContent=t.getAttribute('data-tip');tp.style.display='block';const r=tp.getBoundingClientRect();let x=e.clientX+14,y=e.clientY+14;if(x+r.width>innerWidth-8)x=e.clientX-r.width-14;if(y+r.height>innerHeight-8)y=e.clientY-r.height-14;tp.style.left=x+'px';tp.style.top=y+'px'});document.addEventListener('scroll',hide,true)})();
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-pgo]');if(g){e.preventDefault();f.m=+g.dataset.pgo;tab=0;render();scrollTo(0,0)}});
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('[data-tfs],[data-tfx]');if(!a)return;e.preventDefault();if(a.dataset.tfx!==undefined){const o={...(f.tcf||{})};delete o[a.dataset.tfx];f.tcf=o;f.pg=1}else f.tcc=a.dataset.tfs;render();setTimeout(()=>{const i=document.querySelector('#tcq');if(i){i.focus();const l=i.value.length;i.setSelectionRange(l,l)}},0)});
@@ -1095,6 +1098,56 @@ function dmEdit(){const y=SY(),m=f.rp==='Tháng'||!f.rp?(f.m||CURM()):CURM(),d=$
   $('#dm_del').onclick=()=>{if(!confirm($('#dm_del').textContent+'? Khấu hao của '+($('#dm_sc').value==='on'?'các tháng này':'các tháng đã chọn')+' sẽ về 0.'))return;apply({},'Đã xóa khấu hao xe demo')};
   $('#dm_s').onclick=()=>{const v={};d.querySelectorAll('[data-dm]').forEach(i=>{const n=num(i.value);if(n)v[i.dataset.dm]=n});apply(v,'Đã lưu khấu hao xe demo')};
   load(m);info()}
+/* ===== Giao xe: NSBH đặt lịch giao xe để Marketing đặt hoa (theo mẫu Google Form "BÀN GIAO XE MỚI") ===== */
+const GX=[];
+const GXS={'MAZDA BẮC NINH':{th:'MAZDA',sr:'Võ Cường',k:'bn'},'MAZDA TỪ SƠN':{th:'MAZDA',sr:'Từ Sơn',k:'bn'},'BMW':{th:'BMW',sr:'Võ Cường',k:'bmw'},'PEUGEOT':{th:'PEUGEOT',sr:'Võ Cường',k:'pg'},'TẢI BUS':{th:'Xe Tải',sr:'Võ Cường',k:'tb'}};
+const GXL={
+ bn:{tv:['Hoàng Hải Lâm','Ngô Văn Tùng','Nguyễn Thị Nguyên Hạnh','Nguyễn Đức Anh','Hà Văn Linh','Trần Hồng Vinh','Mè Thị Thanh','Nguyễn Thảo My','Phạm Huyền Trang','Nguyễn Thị Tâm','Nguyễn Hồng Thắng','Nguyễn Thị Hiền','Tống Văn Mạnh','Ngô Thị Lan Anh','Nguyễn Thị Thu Hiền','Trần Thị Hương Lan','Trần Thị Hồng Thắm','Trần Lệ Chi','Nguyễn Thị Ngọc Hà','Đỗ Đình Ninh','Trương Quốc Dưỡng','Nguyễn Ngọc Quang'],
+  dx:['Mazda2','Mazda3','Mazda6','Mazda CX-3','Mazda CX-30','Mazda CX-5','Mazda CX-8','Mazda CX-90','Mazda MX-5']},
+ tb:{tv:['Đinh Văn Dương','Vũ Văn Huấn','Bùi Trung Kiên','Phạm Tiến Hiếu','Vũ Tiến Đạt','Nguyễn Thế Sơn','Lê Văn Lộc','Nguyễn Văn Thắng','Nguyễn Xuân Huyên','Nguyễn Phú Qúi','Nguyễn Trọng Hà'],
+  dx:['Thaco Frontier','Frontier','Auman','Thaco Truck','THACO FUSO','Forland','SINOTRUK','HOWO','Bus']},
+ bmw:{tv:['Nguyễn Đức Phương','Nguyễn Tuấn Huy','Trần Mỹ Linh','Ngô Thu Hà','Nguyễn Mạnh Cường','Nguyễn Thị Mỹ Linh'],
+  dx:['BMW-320i-Sportline','BMW-320i-Msport','BMW-330i-Msport','BMW-520i','BMW-520i M Sport LCI','BMW-X3-20i','BMW-X3-20i-Msport','BMW-X3-30i-Msport','BMW-X5-XDRIVE40I-Xline','BMW-X5-XDRIVE40I-Msport','BMW 3 Series','BMW 5 Series','BMW khác','BMW-320i','X3','3 Series','X5','5 Series','4 Series','X4','Z4']},
+ pg:{tv:['Nguyễn Văn Phong','Lưu Văn Kiên','Trần Mỹ Linh'],dx:['2008','3008','5008','408']}};
+const GXST=[['cho','Chờ đặt hoa','warn'],['dat','Đã đặt hoa','info'],['xong','Đã giao xe','ok'],['huy','Hủy','bad']],gxSt=k=>GXST.find(s=>s[0]===(k||'cho'))||GXST[0];
+const gxMk=()=>me&&['admin','marketing'].includes(me.r),gxMine=x=>gxMk()||x.by===me.u||x.tvu===me.u;
+const gxToday=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
+const gxSRC={'MAZDA BẮC NINH':'#2563eb','MAZDA TỪ SƠN':'#0891b2','BMW':'#1e3a8a','PEUGEOT':'#7c3aed','TẢI BUS':'#c2410c'};
+function gxV(){const y=SY(),m=f.m||CURM(),ym=y+'-'+pad2(m),td=gxToday(),A=GX.filter(gxMine).filter(x=>!f.gsr||x.sr===f.gsr),M=A.filter(x=>(x.ngay||'').startsWith(ym)).sort((a,b)=>(a.ngay+a.gio).localeCompare(b.ngay+b.gio)),
+  d7=new Date(Date.now()+7*36e5+7*864e5).toISOString().slice(0,10),up=A.filter(x=>x.ngay>=td&&x.ngay<=d7&&x.tt!=='huy'),cho=A.filter(x=>x.ngay>=td&&(x.tt||'cho')==='cho');
+  const bar=`<div class="bar"><span class="months">${MON(m)}</span><select data-lf="gsr" style="padding:6px 10px;border-radius:8px"><option value="">Tất cả showroom</option>${Object.keys(GXS).map(s=>`<option${f.gsr===s?' selected':''}>${s}</option>`).join('')}</select><span class="sp"></span><button class="btn pri" data-gxa="">+ Đặt lịch giao xe</button></div>
+  <div class="stats">${stat('Lịch giao xe tháng '+m,M.filter(x=>x.tt!=='huy').length)}${stat('Hôm nay',A.filter(x=>x.ngay===td&&x.tt!=='huy').length)}${stat('7 ngày tới',up.length)}${stat('Chờ đặt hoa',cho.length,'từ hôm nay trở đi')}</div>`;
+  if(tab===1)return bar+`<div class="wrap"><table><tr><th>Ngày giao</th><th>Giờ</th><th>Showroom</th><th>Khách hàng</th><th>Số hợp đồng</th><th>TVBH</th><th>Dòng xe</th><th>Ghi chú</th><th>Hoa</th><th></th></tr>${M.map(x=>{const s=gxSt(x.tt);return `<tr${x.tt==='huy'?' style="color:var(--mut);text-decoration:line-through"':''}><td class="cn">${fmtD(x.ngay)}${x.ngay===td?' '+tag('Hôm nay','warn'):''}</td><td>${esc(x.gio||'')}</td><td>${esc(x.srv)}</td><td><b>${esc(x.kh)}</b></td><td>${esc(x.hd)}</td><td>${esc(x.tvn)}</td><td>${esc(x.dx)}</td><td class="cw">${esc(x.gc||'')}</td><td>${tag(s[1],s[2])}</td><td><button class="btn sm" data-gxe="${x.id}">${gxMk()||x.ngay>=td?'Sửa':'Xem'}</button></td></tr>`}).join('')||'<tr><td colspan="10" class="empty">Chưa có lịch giao xe trong tháng này. Bấm "+ Đặt lịch giao xe".</td></tr>'}</table></div>`;
+  const first=new Date(y,m-1,1),off=(first.getDay()+6)%7,nd=new Date(y,m,0).getDate(),cells=[];for(let i=0;i<off;i++)cells.push('<div></div>');
+  for(let d=1;d<=nd;d++){const k=ym+'-'+pad2(d),L=M.filter(x=>x.ngay===k);cells.push(`<div class="gxd${k===td?' td':''}" data-gxa="${k}" title="Bấm vào ô trống để đặt lịch ngày ${d}/${m}"><div class="gxn">${d}</div>${L.map(x=>`<button class="gxc${x.tt==='huy'?' hy':''}" data-gxe="${x.id}" style="border-left-color:${gxSRC[x.srv]||'#64748b'}"><b>${esc(x.gio||'')}</b> ${esc(x.kh)}<br><span>${esc(x.dx)} · ${esc(x.tvn)}</span> ${x.tt==='huy'?'':`<i class="gxs ${gxSt(x.tt)[2]}">${gxSt(x.tt)[1]}</i>`}</button>`).join('')}</div>`)}
+  return bar+`<div class="gxcal">${['T2','T3','T4','T5','T6','T7','CN'].map(t=>`<div class="gxh">${t}</div>`).join('')}${cells.join('')}</div>
+  <p class="legend" style="margin-top:8px">Màu viền: ${Object.entries(gxSRC).map(([k,c])=>`<span style="border-left:4px solid ${c};padding-left:5px;margin-right:10px">${k}</span>`).join('')}</p>`}
+function gxForm(id,day){const x=id?GX.find(g=>g.id===id):null;if(id&&!x)return;const d=$('#dlg2'),td=gxToday(),ro=x&&!gxMk()&&x.ngay<td,c=x?{...x}:{ngay:day||td,gio:'',srv:'',kh:'',hd:'',tvn:'',dx:'',gc:'',tt:'cho'};
+  const meN=me.r==='sales'?(me.n||''):'';if(!x&&meN){const hit=Object.entries(GXS).find(([s,v])=>GXL[v.k].tv.some(n=>nrm(n)===nrm(meN))||(me.bs||[]).includes(v.th));if(hit)c.srv=hit[0]}
+  d.style.width='min(640px,95vw)';
+  const draw=()=>{const L=c.srv?GXL[GXS[c.srv].k]:{tv:[],dx:[]},tvs=[...new Set([...(meN&&c.srv?[meN]:[]),...L.tv,...(c.tvn&&!L.tv.includes(c.tvn)?[c.tvn]:[])])],dis=ro?' disabled':'';
+  d.innerHTML=`<h3 style="margin:0 0 2px">${x?(ro?'Lịch giao xe':'Sửa lịch giao xe'):'Đặt lịch giao xe'}</h3><p class="legend" style="margin:0 0 6px">Bàn giao xe mới — Marketing nhận lịch để chuẩn bị hoa. Mục có dấu * là bắt buộc.</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">
+  <div><label>Ngày giao xe *</label><input id="gx_d" type="date" value="${esc(c.ngay||'')}"${dis}></div><div><label>Giờ giao xe *</label><input id="gx_g" type="time" value="${esc(c.gio||'')}"${dis}></div>
+  <div style="grid-column:1/-1"><label>Showroom *</label><select id="gx_s"${dis}><option value="">— Chọn showroom —</option>${Object.keys(GXS).map(s=>`<option${c.srv===s?' selected':''}>${s}</option>`).join('')}</select></div>
+  <div><label>Họ và tên KH *</label><input id="gx_k" value="${esc(c.kh||'')}"${dis}></div><div><label>Số hợp đồng *</label><input id="gx_h" value="${esc(c.hd||'')}"${dis}></div>
+  <div><label>Họ tên TVBH *</label><select id="gx_t"${dis||(!c.srv?' disabled':'')}><option value="">${c.srv?'— Chọn TVBH —':'Chọn showroom trước'}</option>${tvs.map(n=>`<option${c.tvn===n?' selected':''}>${esc(n)}</option>`).join('')}</select></div>
+  <div><label>Dòng xe *</label><select id="gx_x"${dis||(!c.srv?' disabled':'')}><option value="">${c.srv?'— Chọn dòng xe —':'Chọn showroom trước'}</option>${[...L.dx,...(c.dx&&!L.dx.includes(c.dx)?[c.dx]:[])].map(n=>`<option${c.dx===n?' selected':''}>${esc(n)}</option>`).join('')}</select></div>
+  <div style="grid-column:1/-1"><label>Ghi chú</label><textarea id="gx_n" rows="3" style="width:100%" placeholder="Yêu cầu về hoa, màu xe, người nhận…"${dis}>${esc(c.gc||'')}</textarea></div>
+  ${gxMk()?`<div style="grid-column:1/-1"><label>Tình trạng hoa (Marketing)</label><select id="gx_tt">${GXST.map(s=>`<option value="${s[0]}"${(c.tt||'cho')===s[0]?' selected':''}>${s[1]}</option>`).join('')}</select></div>`:x?`<div style="grid-column:1/-1"><label>Tình trạng hoa</label><b>${gxSt(c.tt)[1]}</b></div>`:''}
+  </div>${x?`<p class="legend" style="margin:8px 0 0">Đặt bởi ${esc(x.byn||x.by||'')} lúc ${esc(x.at||'')}${x.log&&x.log.length?' · '+esc(x.log[x.log.length-1]):''}</p>`:''}<p id="gx_e" style="color:var(--badt);margin:6px 0 0"></p>
+  <div class="bar" style="justify-content:flex-end;margin:8px 0 0">${x&&!ro&&(gxMk()||x.by===me.u)?'<button class="btn" id="gx_del" style="color:var(--badt);margin-right:auto">Xóa lịch</button>':''}<button class="btn" id="gx_c">Đóng</button>${ro?'':'<button class="btn pri" id="gx_ok">Lưu</button>'}</div>`;
+  const rd=()=>{c.ngay=$('#gx_d').value;c.gio=$('#gx_g').value;c.kh=$('#gx_k').value;c.hd=$('#gx_h').value;c.gc=$('#gx_n').value;c.tvn=$('#gx_t').value;c.dx=$('#gx_x').value;if($('#gx_tt'))c.tt=$('#gx_tt').value};
+  $('#gx_c').onclick=()=>d.close();
+  if(!ro)$('#gx_s').onchange=()=>{rd();const n=$('#gx_s').value;if(n!==c.srv){c.srv=n;c.tvn=meN&&GXL[(GXS[n]||{}).k]?meN:'';c.dx=''}draw()};
+  const del=$('#gx_del');if(del)del.onclick=()=>{if(!confirm('Xóa lịch giao xe của '+x.kh+'?'))return;GX.splice(GX.indexOf(x),1);d.close();render();toast('Đã xóa lịch giao xe.')};
+  const ok=$('#gx_ok');if(ok)ok.onclick=()=>{rd();const miss=[['ngay','Ngày giao xe'],['gio','Giờ giao xe'],['srv','Showroom'],['kh','Họ và tên KH'],['hd','Số hợp đồng'],['tvn','Họ tên TVBH'],['dx','Dòng xe']].filter(([k])=>!String(c[k]||'').trim()).map(a=>a[1]);
+   if(miss.length)return $('#gx_e').textContent='Cần nhập: '+miss.join(', ')+'.';if(!x&&c.ngay<td)return $('#gx_e').textContent='Ngày giao xe đã qua, chọn lại ngày.';
+   const v=GXS[c.srv],o={...c,kh:c.kh.trim(),hd:c.hd.trim(),gc:(c.gc||'').trim(),th:v.th,sr:v.sr};const t=TV.find(t=>nrm(t.n)===nrm(c.tvn));o.tvu=t?t.u:'';
+   if(x){const ch=[];if(x.ngay!==o.ngay||x.gio!==o.gio)ch.push('đổi lịch '+fmtD(x.ngay)+' '+x.gio+' → '+fmtD(o.ngay)+' '+o.gio);if((x.tt||'cho')!==(o.tt||'cho'))ch.push(gxSt(o.tt)[1]);o.log=(x.log||[]).concat(ch.length?[nowS()+' '+(me.n||me.u)+': '+ch.join(', ')]:[]);Object.assign(x,o)}
+   else GX.push({...o,id:mxId(GX)+1,by:me.u,byn:me.n||me.u,at:nowS()});
+   d.close();render();toast(x?'Đã lưu lịch giao xe.':'Đã đặt lịch giao xe '+fmtD(o.ngay)+' '+o.gio+'. Marketing sẽ chuẩn bị hoa.')}};
+  draw();if(!d.open)d.showModal()}
 function xdExport(){const m=f.m||CURM(),y=SY(),ym=ymK(y,m),L=XD().filter(c=>bm(c.th)||me.r==='admin'),fy=k=>k?k.split('-').reverse().join('/'):'';if(!L.length)return toast('Chưa có xe demo để xuất.');
   const R=L.map((c,i)=>{const v=xdV1(c,ym),e=xdEnd(c);return [i+1,srN(c.sr),c.th||'',c.dx||'',c.nsx||'',c.ndk||'',c.mau||'',c.bs||'',c.ng||'',fy(c.tu),e?fy(e):'nay',c.st||'',v||0,xdAcc(c,ym)||0,c.qsd?'Đã chuyển xe QSD từ '+fy(c.qsd):'Xe demo']});
   R.push(['','TỔNG','','','','','','',L.reduce((a,c)=>a+(+c.ng||0),0)||'','','','',L.reduce((a,c)=>a+xdV1(c,ym),0),L.reduce((a,c)=>a+(xdAcc(c,ym)||0),0),'']);
@@ -2262,7 +2315,7 @@ table.cpt[data-nots] tr>th:nth-child(3),table.cpt[data-nots] tr>th:nth-child(4){
   const xb=$('#pxl');xb.style.display='';xb.onclick=async()=>{const fn='Bang-ke-khach-hang-'+String(l.kenh||'su-kien').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').replace(/[^A-Za-z0-9]+/g,'-')+'-T'+l.m+'-'+String(srN(l.sr)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').replace(/[^A-Za-z0-9]+/g,'-')+'.xlsx';try{const blob=bkXlsx(l,ds),dl=(typeof claude!=='undefined'&&claude.use)?await claude.use('downloads'):null;if(dl)await dl.save({filename:fn,data:blob});else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove()}toast('Đã lưu file '+fn)}catch(e){if(!e||e.code!=='declined')toast('Không tải được file.')}};
   p.style.display='block';$('#pp').onclick=()=>{try{window.print()}catch(e){toast('Hãy dùng Ctrl+P để in.')}};$('#px').onclick=()=>{p.style.display='none';xb.style.display='none'}}
 /* Điều khiển */
-const V={task:taskV,cskh,leads:leadsV2,events:eventsV,docs:docsV,policies:polV,team:teamV,sign:signV,users:()=>acctBar()+tvRoster()+usersV()+brandsV()+seedSec(),costs:costsV,demo:xdV,avp:()=>'<div class="panel" style="margin-top:12px;text-align:center;padding:40px 20px"><h3 style="margin:0 0 6px">Quản lý AVP</h3><p class="legend" style="margin:0">Chức năng đang hoàn thiện.</p></div>',tt:ttV};
+const V={gx:gxV,task:taskV,cskh,leads:leadsV2,events:eventsV,docs:docsV,policies:polV,team:teamV,sign:signV,users:()=>acctBar()+tvRoster()+usersV()+brandsV()+seedSec(),costs:costsV,demo:xdV,avp:()=>'<div class="panel" style="margin-top:12px;text-align:center;padding:40px 20px"><h3 style="margin:0 0 6px">Quản lý AVP</h3><p class="legend" style="margin:0">Chức năng đang hoàn thiện.</p></div>',tt:ttV};
 const dvoOf=l=>{const v=l&&l.dv||'';return !v||DVO.some(x=>x[0]===v)?DVO:[...DVO,[v,v]]};
 function srApply(){const m=me&&me.r==='marketing'?(me.mks||[]):[],k=m.join(',');if(srApply.k===k)return;srApply.k=k;SR.splice(0,SR.length,...SR0.filter(x=>!m.length||m.includes(srN(x))));DVO.splice(0,DVO.length,['','Chưa chọn'],...SR.map(x=>[x,x]))}
 function render(){srApply();{const ub=$('#uqb');if(ub){ub.style.display=me&&['admin','marketing'].includes(me.r)?'':'none';ub.onclick=()=>uqForm()}}DDR.length=0;
@@ -2314,6 +2367,8 @@ addEventListener('click',e=>{
   if(b.dataset.act==='tcclr'){f.tcf={};f.pg=1;return render()}
   if(b.dataset.act==='cstx')return costExport();
   if(b.dataset.act==='xdx')return xdExport();
+  if(b.dataset.gxe)return gxForm(+b.dataset.gxe);
+  if(b.dataset.gxa!==undefined)return gxForm(0,b.dataset.gxa);
   if(b.dataset.act==='rpx')return rpExport(b.dataset.v);
   if(b.dataset.act==='rpp')return rpPrint();
   if(b.dataset.act==='rclr'){['rp','qq','d1','d2','rq','rhm','rhs','rhmo','rth','rtho','rlo','rlos','rloo'].forEach(k=>delete f[k]);return render()}if(b.dataset.act==='rloclr'){f.rlos=[];return render()}
@@ -2624,6 +2679,7 @@ const COLS={
  sign:{g:()=>signs,front:1,meta:s=>({th:s.th?[s.th]:[],by:s.by||'',srs:s.srs||[]}),uk:'ma',gen:a=>'TK-'+padN(Math.max(0,...a.map(x=>+String(x.ma).replace(/\D/g,'')||0))+1,4)},
  event:{g:()=>events,meta:e=>({th:e.th?[e.th]:[]})},
  evp:{g:()=>EVP,meta:()=>({})},
+ gx:{g:()=>GX,front:1,meta:x=>({th:x.th?[x.th]:[],sr:x.sr||'',tv:x.tvu||'',by:x.by||''}),uk:'id',gen:a=>mxId(a)+1},
  evk:{g:()=>EVK,front:1,meta:e=>({th:e.th?[e.th]:[],sr:e.sr||'',tv:e.tv||'',ph:e.ph||''})},
  ncc:{g:()=>NCC.map(r=>({_k:nccK(r),d:r})),meta:()=>({th:[]}),ap:(k,d)=>{const i=NCC.findIndex(r=>nccK(r)===k);if(i>=0)NCC[i]=d;else NCC.push(d)},rm:k=>{const i=NCC.findIndex(r=>nccK(r)===k);if(i>=0)NCC.splice(i,1)}},
  camp:{g:()=>CAMP,meta:c=>({th:cbs(c)})},
