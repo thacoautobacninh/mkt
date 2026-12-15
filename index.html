@@ -730,7 +730,7 @@ const HOLS=y=>[[1,1,'Tết Dương lịch'],[2,14,'Valentine'],[3,8,'Quốc tế
   ...(y===2026?[[2,17,'Tết Nguyên đán (mùng 1)'],[4,26,'Giỗ Tổ Hùng Vương'],[9,25,'Tết Trung thu']]:y===2027?[[2,6,'Tết Nguyên đán (mùng 1)'],[4,16,'Giỗ Tổ Hùng Vương'],[9,15,'Tết Trung thu']]:[])];
 const csToday=()=>ymd(new Date());
 const csNu=c=>/^n[ữu]/i.test(c.gt||'')||/lady/i.test(c.hang||'');
-function csCust(){return customers.filter(c=>bmc(c.th)&&vis(c)&&(!f.csr||(c.sr||'')===f.csr)&&(!f.csh||(c.hang||'')===f.csh))}
+function csCust(){return customers.filter(c=>(me.r==='marketing'?(brand==='Tất cả thương hiệu'||brand===c.th||(c.th!=='THACO AUTO'&&bm(c.th))):bmc(c.th))&&vis(c)&&(!f.csr||(c.sr||'')===f.csr)&&(!f.csh||(c.hang||'')===f.csh))}
 const QEND=[[1,3],[4,6],[7,9],[10,12]],QRM={I:1,II:2,III:3,IV:4},lastD=(y,m)=>new Date(y,m,0).getDate();
 function evSpan(l){const t=String(l.tg||''),dy=+(String(l.tg||'').match(/(20\d\d)/)||[])[1]||2026,
   r=/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\s*(?:-|–|—|đến|->)\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/i.exec(t);
