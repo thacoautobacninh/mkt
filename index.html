@@ -336,7 +336,7 @@ const TV=[];SRC.forEach(g=>g[2].split(';').forEach(n=>TV.push({u:'tv'+TV.length,
 TV.forEach(t=>{const p=t.ph;t.bs=/KIA[ -]+MAZDA|^Phòng KM|^KM /i.test(p)?['KIA','MAZDA']:/Peugeot/.test(p)?['PEUGEOT']:/Mazda/.test(p)?['MAZDA']:/BMW/.test(p)?['BMW']:[]});TV[0].bs=['KIA'];{const h=TV.find(t=>t.n==='Đinh Văn Hiếu');if(h)h.bs=['KIA','MAZDA','PEUGEOT']}
 const myB=()=>me.r==='sales'?((TV.find(t=>t.u===me.u)||{}).bs||[]):me.r==='marketing'||(me.r==='mgr'&&me.gd)?(me.bs||[]):ALL;
 let me=null;
-const can=k=>me&&(k==='avp'?(me.r==='admin'||!!(me.avp&&me.avp.length)):me.r==='hoa'?k==='gx':k==='gx'?true:k==='task'?me.r==='admin':me.r==='admin'||me.r==='marketing'||(me.r==='sales'&&['cskh','leads','events','docs','policies'].includes(k))||(me.r==='mgr'&&['cskh','leads','events','team','docs','policies'].includes(k)));
+const can=k=>me&&(k==='avp'?(['admin','marketing','mgr'].includes(me.r)||!!(me.avp&&me.avp.length)):me.r==='hoa'?k==='gx':k==='gx'?true:k==='task'?me.r==='admin':me.r==='admin'||me.r==='marketing'||(me.r==='sales'&&['cskh','leads','events','docs','policies'].includes(k))||(me.r==='mgr'&&['cskh','leads','events','team','docs','policies'].includes(k)));
 const vis=c=>me.r==='sales'?c.tv===me.u:me.r==='mgr'?scU(c.tv):true;
 const scT=t=>me&&me.r==='mgr'?(me.gd?(t.bs||[]).some(b=>(me.bs||[]).includes(b)):(t.sr===me.sr&&(!me.ph||t.ph===me.ph))):me&&me.r==='marketing'?(myB().some(b=>(t.bs||[]).includes(b))||LD.some(l=>l.tv===t.u&&myB().includes(l.th))):true,TVS=()=>TV.filter(scT),scU=u=>{const t=TV.find(x=>x.u===u);return !!t&&scT(t)};
 customers.forEach(c=>c.tv='tuvan1');[['KH001','tld','2015-11-22'],['KH002','sinh','1980-11-25'],['KH003','tld','2018-11-30'],['KH004','sinh','1990-11-21'],['KH005','sinh','1985-12-02']].forEach(([m,k,v])=>{const c=customers.find(x=>x.ma===m);if(c)c[k]=v});
@@ -1232,8 +1232,9 @@ const AVPI=[],AVPX=[];
 const AVL={td:['Tồn đầu','+'],nhap:['Nhập kho','+'],xuat:['Xuất kho','-'],kk:['Kiểm kê / điều chỉnh','±']};
 const AVCT={dx:'Đề xuất đã duyệt',bc:'Báo cáo sử dụng',hd:'Hóa đơn / chứng từ nhập'};
 const AVMD=['Giao xe','Sự kiện','Tặng đối tác','Chăm sóc khách hàng','Lái thử','Hội nghị / hội thảo','Khác'];
-const avEd=()=>!!me&&(me.r==='admin'||!!(me.avp&&me.avp.length));
-const avSRs=()=>{const all=SRN().filter(s=>s!=='Từ Sơn');if(me&&me.r==='admin')return all;return all.filter(s=>(me&&me.avp||[]).includes(s))};
+const avEd=()=>!!me&&(me.r==='admin'||!!(me.avp&&me.avp.length)),avEdS=sr=>!!me&&(me.r==='admin'||(me.avp||[]).includes(sr));
+const avSRs=()=>{const all=SRN().filter(s=>s!=='Từ Sơn');if(!me)return [];if(me.r==='admin'||(me.r==='mgr'&&me.gd))return all;const v=new Set(me.avp||[]);
+  if(me.r==='marketing')(me.mks&&me.mks.length?all.filter(s=>me.mks.includes(s)):all).forEach(s=>v.add(s));if(me.r==='mgr'&&me.sr)v.add(me.sr==='Từ Sơn'?'Võ Cường':me.sr);return all.filter(s=>v.has(s))};
 const avSR=()=>{const L=avSRs();if(!f.asr||!L.includes(f.asr))f.asr=L.includes('Bắc Giang')?'Bắc Giang':L[0]||'';return f.asr};
 const avTd=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
 const avFy=d=>d?d.split('-').reverse().join('/'):'';
@@ -1252,7 +1253,7 @@ function avCalc(sr,ym){const st=ym+'-01',R=new Map(),g=id=>{if(!R.has(id))R.set(
     if(bef||(inP&&x.loai==='td'))r.dk+=v;else if(inP){if(x.loai==='nhap')r.nh+=v;else if(x.loai==='xuat')r.xu+=-v;else r.dc+=v}
     if(upto&&owe){if(x.loai==='xuat')r.no+=-v;else if(x.loai==='nhap')r.nhno+=v}})});
   R.forEach(r=>{r.ck=r.dk+r.nh-r.xu+r.dc;r.kt=r.ck+r.no-r.nhno});return R}
-function avV(){const sr=avSR(),y=SY(),m=f.m||CURM(),ym=y+'-'+pad2(m),R=avCalc(sr,ym),ed=avEd();
+function avV(){const sr=avSR(),y=SY(),m=f.m||CURM(),ym=y+'-'+pad2(m),R=avCalc(sr,ym),ed=avEdS(sr);
   const allI=AVPI.filter(a=>!a.an),rows=(f.aall?allI:allI.filter(a=>R.has(a.id)&&R.get(a.id).mv)),q=(f.aq||'').toLowerCase().trim(),
     vis=rows.filter(a=>!q||(a.ma+' '+a.ten+' '+(a.th||'')).toLowerCase().includes(q)).filter(a=>!f.alow||((R.get(a.id)||{ck:0}).ck<=(+a.min||5))).filter(a=>!f.aneg||((R.get(a.id)||{ck:0}).ck<0));
   const sum=k=>[...R.values()].reduce((s,r)=>s+(r[k]||0),0),inUse=allI.filter(a=>R.has(a.id)&&R.get(a.id).mv),low=inUse.filter(a=>R.get(a.id).ck>=0&&R.get(a.id).ck<=(+a.min||5)),
@@ -1279,10 +1280,10 @@ function avV(){const sr=avSR(),y=SY(),m=f.m||CURM(),ym=y+'-'+pad2(m),R=avCalc(sr
     ${D.map(x=>{const dl=x.han?Math.round((new Date(x.han)-new Date(avTd()))/864e5):null;return `<tr${avQH(x)?' style="background:#fef2f2"':''}><td>${avFy(x.ngay)}</td><td>${esc(x.so||'')}</td><td>${esc(x.nguoi||'')}</td><td class="cw">${esc(x.nd||'')}</td><td class="cw" style="font-size:12px">${(x.lines||[]).map(l=>esc(avNm(avI(l.i)))+' × '+Math.abs(+l.sl||0)).join('; ')}</td><td>${avNo(x).map(k=>`<span class="tag ${avQH(x)?'bad':'warn'}">${AVCT[k]}</span>`).join(' ')}</td><td style="white-space:nowrap;${avQH(x)?'color:var(--badt);font-weight:600':''}">${x.han?avFy(x.han)+(dl<0?' · quá '+(-dl)+' ngày':dl===0?' · hôm nay':' · còn '+dl+' ngày'):'—'}</td><td>${ed?`<button class="btn sm pri" data-av="ed:${x.id}">Bổ sung</button>`:''}</td></tr>`}).join('')||'<tr><td colspan="8" class="empty">Không có phiếu nợ chứng từ. 👍</td></tr>'}</table></div>
     <p class="legend" style="padding:6px 12px 10px;margin:0">Lấy trước — bổ sung sau: phiếu xuất được lưu khi chưa có đề xuất đã duyệt hoặc báo cáo sử dụng (phiếu nhập: chưa có hóa đơn). Bấm "Bổ sung" để tải file và chuyển trạng thái sang "Đã có".</p></div>`}
   const C=AVPI.filter(a=>!q||(a.ma+' '+a.ten+' '+(a.th||'')).toLowerCase().includes(q)).sort((a,b)=>(a.an?1:0)-(b.an?1:0)||(a.ma?0:1)-(b.ma?0:1)||String(a.ma).localeCompare(String(b.ma)));
-  return `<div class="bar">${srSel}<input data-lf="aq" placeholder="Tìm mã, tên AVP" value="${esc(f.aq||'')}" style="max-width:260px"><span class="sp"></span>${ed?'<button class="btn pri" data-av="ci">+ Thêm AVP</button>':''}</div>
+  return `<div class="bar">${srSel}<input data-lf="aq" placeholder="Tìm mã, tên AVP" value="${esc(f.aq||'')}" style="max-width:260px"><span class="sp"></span>${avEd()?'<button class="btn pri" data-av="ci">+ Thêm AVP</button>':''}</div>
    <div class="panel" style="padding:0"><div style="padding:10px 12px"><b>Danh mục AVP · ${AVPI.filter(a=>!a.an).length}</b> <span class="legend">${AVPI.filter(a=>!a.an&&!a.ma).length?' · '+AVPI.filter(a=>!a.an&&!a.ma).length+' AVP chờ mã':''}</span></div>
    <div class="wrap"><table class="avt" style="width:100%;min-width:900px"><tr><th>Mã AVP</th><th>Tên AVP</th><th>Thương hiệu</th><th>ĐVT</th><th style="text-align:right">Ngưỡng sắp hết</th><th style="text-align:right">Tồn kho ${esc(sr)}</th><th></th></tr>
-   ${C.map(a=>`<tr${a.an?' style="color:var(--mut)"':''}><td>${a.ma?esc(a.ma):'<span class="tag warn">Chờ mã</span>'}</td><td>${esc(a.ten)}${a.an?' (ngừng dùng)':''}</td><td>${esc(a.th||'')}</td><td>${esc(a.dvt||'')}</td><td style="text-align:right">${+a.min||5}</td>${(()=>{const t=avTon(sr,a.id);return `<td style="text-align:right${t<0?';color:#b91c1c;font-weight:700':''}">${t||''}</td>`})()}<td style="text-align:right">${ed?`<a href="#" class="link" data-av="ci:${a.id}">Sửa</a>`:''}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Chưa có AVP trong danh mục.</td></tr>'}</table></div>
+   ${C.map(a=>`<tr${a.an?' style="color:var(--mut)"':''}><td>${a.ma?esc(a.ma):'<span class="tag warn">Chờ mã</span>'}</td><td>${esc(a.ten)}${a.an?' (ngừng dùng)':''}</td><td>${esc(a.th||'')}</td><td>${esc(a.dvt||'')}</td><td style="text-align:right">${+a.min||5}</td>${(()=>{const t=avTon(sr,a.id);return `<td style="text-align:right${t<0?';color:#b91c1c;font-weight:700':''}">${t||''}</td>`})()}<td style="text-align:right">${avEd()?`<a href="#" class="link" data-av="ci:${a.id}">Sửa</a>`:''}</td></tr>`).join('')||'<tr><td colspan="7" class="empty">Chưa có AVP trong danh mục.</td></tr>'}</table></div>
    <p class="legend" style="padding:6px 12px 10px;margin:0">Danh mục lấy theo sheet KHO AVP. AVP chưa có mã chính thức vẫn nhập/xuất bình thường (nhãn "Chờ mã"); khi có mã chỉ cần sửa ở đây, mọi phiếu cũ tự cập nhật theo.</p></div>`}
 function avItemForm(id){if(!avEd())return;const a=id?avI(id):null,d=$('#dlg2'),c=a?{...a}:{ma:'',ten:'',dvt:'Cái',th:'',min:5};d.style.width='min(520px,95vw)';
   d.innerHTML=`<h3 style="margin:0 0 8px">${a?'Sửa AVP':'Thêm AVP vào danh mục'}</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">
@@ -1294,7 +1295,7 @@ function avItemForm(id){if(!avEd())return;const a=id?avI(id):null,d=$('#dlg2'),c
   d.showModal();$('#ai_c').onclick=()=>d.close();$('#ai_ok').onclick=()=>{const ma=$('#ai_ma').value.trim(),te=$('#ai_te').value.trim().replace(/\s+/g,' '),dv=$('#ai_dv').value.trim();if(!te||!dv)return $('#ai_e').textContent='Nhập tên AVP và đơn vị tính.';
     if(ma&&AVPI.some(o=>o!==a&&o.ma.toUpperCase()===ma.toUpperCase()&&o.ten.toLowerCase()===te.toLowerCase()))return $('#ai_e').textContent='AVP này đã có trong danh mục.';
     const o=a||{id:mxId(AVPI)+1};Object.assign(o,{ma,ten:te,dvt:dv,th:$('#ai_th').value,min:Math.max(0,+$('#ai_mi').value||0)});if(a)o.an=$('#ai_an').checked?1:0;if(!a)AVPI.push(o);d.close();render();toast(a?'Đã lưu AVP.':'Đã thêm AVP.')}}
-function avForm(id,loai,iid){const x=id?AVPX.find(o=>o.id===+id):null;if(id&&!x)return;const ed=avEd(),d=$('#dlg2'),td=avTd();
+function avForm(id,loai,iid){const x=id?AVPX.find(o=>o.id===+id):null;if(id&&!x)return;const ed=avEdS(x?x.sr:avSR()),d=$('#dlg2'),td=avTd();if(!x&&!ed)return toast('Bạn chỉ được xem kho này. Quyền ghi phiếu do Quản trị tick trong Tài khoản.');
   const c=x?JSON.parse(JSON.stringify(x)):{loai:loai||'xuat',sr:avSR(),ngay:td,nguoi:'',giao:me.n||me.u,md:'',nd:'',ly:'',lines:[{i:iid?+iid:'',sl:''}],ct:{},han:''};
   if(!c.ct)c.ct={};avCTs(c).forEach(k=>{if(!c.ct[k])c.ct[k]={st:'no'}});d.style.width='min(760px,96vw)';
   const people=[...new Set([me.n,...TV.map(t=>t.n)].filter(Boolean))];
@@ -1302,7 +1303,7 @@ function avForm(id,loai,iid){const x=id?AVPX.find(o=>o.id===+id):null;if(id&&!x)
    d.innerHTML=`<h3 style="margin:0 0 2px">${x?(ed?'Sửa phiếu':'Phiếu')+' '+esc(x.so||''):'Ghi phiếu kho'}: Showroom ${esc(c.sr)}</h3><p class="legend" style="margin:0 0 8px">${x?'Ghi bởi '+esc(x.byn||x.by||'')+' lúc '+esc(x.at||''):'Mục có dấu * là bắt buộc.'}</p>
    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 12px">
    <div><label>Loại phiếu *</label><select id="av_lo"${dis}${x?' disabled':''}>${Object.keys(AVL).map(k=>`<option value="${k}"${c.loai===k?' selected':''}>${AVL[k][0]}</option>`).join('')}</select></div>
-   <div><label>Kho *</label><select id="av_sr"${dis}${x?' disabled':''}>${avSRs().map(s=>`<option${c.sr===s?' selected':''}>${esc(s)}</option>`).join('')}</select></div>
+   <div><label>Kho *</label><select id="av_sr"${dis}${x?' disabled':''}>${avSRs().filter(s=>avEdS(s)||s===c.sr).map(s=>`<option${c.sr===s?' selected':''}>${esc(s)}</option>`).join('')}</select></div>
    <div><label>Ngày *</label><input type="date" id="av_d" value="${esc(c.ngay)}"${dis}></div>
    ${c.loai==='xuat'||c.loai==='nhap'?`<div><label>${x2?'Bên giao (quản lý kho) *':'Người nhập'}</label><input id="av_g" value="${esc(c.giao||'')}"${dis} list="av_pp"></div>
    <div><label>${x2?'Người nhận *':'Nhà cung cấp / người giao'}</label><input id="av_n" value="${esc(c.nguoi||'')}"${dis} list="av_pp"></div>
