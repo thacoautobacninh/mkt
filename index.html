@@ -1101,7 +1101,7 @@ function dmEdit(){const y=SY(),m=f.rp==='Tháng'||!f.rp?(f.m||CURM()):CURM(),d=$
 /* ===== Giao xe: NSBH đặt lịch giao xe để Marketing đặt hoa (theo mẫu Google Form "BÀN GIAO XE MỚI"), áp dụng cho mọi showroom và phòng bán hàng ===== */
 const GX=[];
 const GXST=[['cho','Chờ đặt hoa','warn'],['dat','Đã đặt hoa','info'],['xong','Đã giao xe','ok'],['huy','Hủy','bad']],gxSt=k=>GXST.find(s=>s[0]===(k||'cho'))||GXST[0];
-const gxHr=()=>{const h=new Date(Date.now()+7*36e5),m=h.getUTCHours()*60+h.getUTCMinutes();return m>=480&&m<1020},GXCT={'Bắc Giang':'Mrs. Xuyến: 0356 081 526'},GXOFF=sr=>'Ngoài thời gian nhập lịch giao xe (8:00 – 17:00). Vui lòng liên hệ Marketing phụ trách showroom'+(GXCT[sr]?' – '+GXCT[sr]:'')+' để được hỗ trợ.';
+const gxHr=()=>{const h=new Date(Date.now()+7*36e5),m=h.getUTCHours()*60+h.getUTCMinutes();return m>=480&&m<1020},GXCT={'Bắc Giang':'Mrs. Xuyến: 0356 081 526','Võ Cường':'Mrs. Thủy: 0869.010.391','Từ Sơn':'Mrs. Thủy: 0869.010.391'},GXOFF=sr=>'Ngoài thời gian nhập lịch giao xe (8:00 – 17:00). Vui lòng liên hệ Marketing phụ trách showroom'+(GXCT[sr]?' – '+GXCT[sr]:'')+' để được hỗ trợ.';
 const gxMk=()=>me&&['admin','marketing'].includes(me.r),gxMine=x=>gxMk()||x.by===me.u||x.tvu===me.u;
 const gxToday=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
 const GXC=['#2563eb','#0891b2','#7c3aed','#c2410c','#16a34a','#be185d','#1e3a8a','#a16207'],gxCol=sr=>GXC[Math.max(0,SRN().indexOf(sr))%GXC.length];
