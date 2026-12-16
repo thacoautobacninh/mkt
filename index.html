@@ -1247,6 +1247,16 @@ async function gxShrink(file){const url=URL.createObjectURL(file);try{const im=a
   let mx=1600,q=.78,blob;for(let k=0;k<8;k++){const sc=Math.min(1,mx/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
    blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(blob.size<=400*1024)break;if(q>.55)q-=.1;else mx=Math.round(mx*.8)}return blob}finally{URL.revokeObjectURL(url)}}
 const gxCanPh=x=>x&&x.tt!=='huy'&&x.ngay<=gxToday()&&(gxMk()||x.by===me.u||x.tvu===me.u);
+// Xem ảnh / file ngay trong app (không phụ thuộc cửa sổ bật lên – điện thoại và app cài đặt hay chặn)
+async function fileView(o,title){if(!o)return toast('Chưa có file.');const d=$('#dlg2');d.style.width='min(860px,96vw)';
+  d.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h3 style="margin:0">${esc(title||'Xem file')}</h3><button class="btn sm" id="fv_c">✕ Đóng</button></div><div id="fv_b" style="text-align:center;color:var(--mut);padding:30px 0">Đang tải…</div>`;
+  $('#fv_c').onclick=()=>d.close();if(!d.open)d.showModal();
+  try{let u=o.data&&!o.path?o.data:(await hdUrls([o]))[o.path];if(!u)throw new Error('không lấy được link xem');
+   const pdf=/pdf/.test(o.type||'')||/\.pdf$/i.test(o.path||o.name||'');
+   $('#fv_b').innerHTML=(pdf?`<iframe src="${esc(u)}" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:8px"></iframe>`:`<img src="${esc(u)}" alt="" style="max-width:100%;max-height:72vh;border-radius:8px;display:block;margin:0 auto">`)
+    +`<div style="margin-top:8px;font-size:12.5px">${o.by?esc(o.by)+' · '+esc(o.at||'')+' · ':''}<a href="${esc(u)}" target="_blank" rel="noopener">Mở ảnh gốc / tải về</a></div>`;
+   const im=$('#fv_b img');if(im)im.onerror=()=>{$('#fv_b').insertAdjacentHTML('afterbegin','<p style="color:var(--badt)">Không hiển thị được ảnh, thử bấm “Mở ảnh gốc”.</p>')}}
+  catch(e){$('#fv_b').innerHTML='<span style="color:var(--badt)">Không mở được file: '+esc(e.message)+'</span>'}}
 function gxPhoto(id){const x=GX.find(g=>g.id===id);if(!gxCanPh(x))return;const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.setAttribute('capture','environment');
   inp.onchange=async()=>{const fl=inp.files&&inp.files[0];if(!fl)return;if(!/^image\//.test(fl.type||'image/'))return toast('Chỉ nhận file ảnh.');toast('Đang nén và tải ảnh…');
    try{const blob=await gxShrink(fl),st=await hdStore(blob,'image/jpeg','gx'),old=x.anh&&x.anh.path;x.anh={...st,size:blob.size,at:nowS(),by:me.n||me.u};if(x.tt!=='huy')x.tt='xong';x.log=(x.log||[]).concat([nowS()+' '+(me.n||me.u)+': '+(old?'đổi':'tải')+' ảnh giao xe ('+Math.round(blob.size/1024)+' KB)']);if(old)hdGone([old]);render();toast('Đã tải ảnh giao xe ('+Math.round(blob.size/1024)+' KB). Lịch được chuyển sang "Đã giao xe".')}
@@ -2756,9 +2766,9 @@ addEventListener('click',e=>{
   if(b.dataset.act==='xdx')return xdExport();
   if(b.dataset.gxe)return gxForm(+b.dataset.gxe);
   if(b.dataset.gxph)return gxPhoto(+b.dataset.gxph);
-  if(b.dataset.gxpv){const x=GX.find(g=>g.id===+b.dataset.gxpv);return hdOpen(x&&x.anh)}
+  if(b.dataset.gxpv){const x=GX.find(g=>g.id===+b.dataset.gxpv);return fileView(x&&x.anh,'Ảnh giao xe – '+(x?x.kh:''))}
   if(b.dataset.gxx)return gxExport(b.dataset.gxx);
-  if(b.dataset.gxdxv){const x=GX.find(g=>g.id===+b.dataset.gxdxv);return hdOpen(x&&x.dxf)}
+  if(b.dataset.gxdxv){const x=GX.find(g=>g.id===+b.dataset.gxdxv);return fileView(x&&x.dxf,'Đề xuất hoa lớn – '+(x?x.kh:''))}
   if(b.dataset.gxok)return gxConfirm(GX.filter(x=>x.id===+b.dataset.gxok),'theo khách hàng');
   if(b.dataset.gxdone){const x=GX.find(x=>x.id===+b.dataset.gxdone);if(x){x.tt='xong';x.log=(x.log||[]).concat([nowS()+' '+(me.n||me.u)+': đã giao xe']);render()}return}
   if(b.dataset.gxbulk){const D=f.gd||gxToday(),L=GX.filter(gxMine).filter(x=>x.ngay===D&&x.tt!=='huy'&&(!f.gsr||x.sr===f.gsr)&&(!f.gph||x.ph===f.gph)),k=b.dataset.gxbulk;return gxConfirm(k==='am'?L.filter(x=>(x.gio||'')<'12:00'):k==='pm'?L.filter(x=>(x.gio||'')>='12:00'):L,k==='am'?'buổi sáng '+fmtD(D):k==='pm'?'buổi chiều '+fmtD(D):'cả ngày '+fmtD(D))}
