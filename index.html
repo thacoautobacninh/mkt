@@ -700,7 +700,7 @@ const DGN=['Newtab','Semtop','MHM'],DGB=['KIA','MAZDA','PEUGEOT','BMW'],DGR=[...
    Lưu mỗi tháng 1 bản ghi trong ADS: {_k:'khd|YYYY-MM', khm, at, by, file, rows:[[ngày, showroom, thương hiệu, tên xe, nguồn f/g/s, kênh, TVBH, số HĐ]]}.
    Tháng đã có bảng kê thì cột Ký HĐ của báo cáo Hiệu quả Digital lấy theo bảng kê, không lấy theo phân loại data. */
 const KHDREC=()=>ADS.filter(x=>x.khm&&Array.isArray(x.rows)),KHDM=()=>new Set(KHDREC().map(x=>x.khm)),
-  khdIn=r=>KHDREC().flatMap(x=>x.rows).filter(v=>(!r[0]||v[0]>=r[0])&&(!r[1]||v[0]<=r[1])),
+  khdIn=r=>KHDREC().flatMap(x=>x.rows).map(v=>{const t=khdTh(v[2],v[3]);return t===v[2]?v:[v[0],v[1],t,...v.slice(3)]}).filter(v=>(!r[0]||v[0]>=r[0])&&(!r[1]||v[0]<=r[1])),
   KHDSR={'sr bac giang':'Bắc Giang','sr lang son':'Lạng Sơn','sr cao bang':'Cao Bằng','sr bac ninh':'Võ Cường'},
   khdNo=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().trim(),
   /* Xe tải KIA (K200, K250, K250L, K200SD… do THACO lắp ráp) tính vào Tải, Bus, không tính KIA du lịch */
