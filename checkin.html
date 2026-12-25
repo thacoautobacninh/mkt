@@ -45,7 +45,7 @@ input:focus,select:focus{outline:2px solid var(--gold2);border-color:var(--blue)
 .foot{text-align:center;color:var(--mut);font-size:12px;margin:0 0 28px}
 .hit{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--pale);color:var(--blue);font-size:14px;line-height:1.4}
 .bad{border-color:var(--red)!important;background:#fdecec!important}
-.seg.bad{outline:2px solid var(--red);outline-offset:3px;border-radius:10px;background:none!important}
+.seg.bad,.thg.bad{outline:2px solid var(--red);outline-offset:3px;border-radius:10px;background:none!important}
 .hit.warn{background:#f1f1f1;color:var(--black)}
 .gl{display:grid;gap:8px;margin-top:10px}
 .gi{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px;text-align:left;width:100%;color:var(--ink)}
@@ -55,6 +55,9 @@ input:focus,select:focus{outline:2px solid var(--gold2);border-color:var(--blue)
 .gi:disabled{opacity:.45}
 .gift{display:inline-block;margin-top:10px;background:var(--blue);border:1px solid var(--gold);color:#fff;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:600}
 .hide{display:none}
+.thg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.thg button{font-size:14px;font-weight:600;padding:11px 4px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.thg button.on{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
 </style>
 </head>
 <body>
@@ -88,8 +91,10 @@ input:focus,select:focus{outline:2px solid var(--gold2);border-color:var(--blue)
     <input type="text" id="dc" maxlength="120" placeholder="Xã/phường, huyện">
 
     <div class="sec">Nhu cầu của Quý khách</div>
-    <label for="dx">Dòng xe quan tâm <span class="req">*</span></label>
-    <select id="dx"></select>
+    <div id="thBox" class="hide"><label>Thương hiệu quan tâm <span class="req">*</span></label>
+    <div class="thg" id="thg"></div></div>
+    <div id="dxBox"><label for="dx">Dòng xe quan tâm <span class="req">*</span></label>
+    <select id="dx"></select></div>
 
     <label for="xe_dung">Xe đang sử dụng <span class="req">*</span></label>
     <select id="xe_dung"><option value="">Chọn</option><option>Chưa có xe</option><option>Mazda</option><option>KIA</option><option>Toyota</option><option>Hyundai</option><option>Honda</option><option>Ford</option><option>Mitsubishi</option><option>VinFast</option><option>Hãng khác</option></select>
@@ -152,8 +157,16 @@ const EV=parseInt(new URLSearchParams(location.search).get('ev')||'',10);
 const CAT={KIA:['Carens','Seltos','Sonet','K3','K5','Soluto','Morning','Carnival','Sorento','Sportage'],MAZDA:['Mazda2','Mazda3','CX-3','CX-30','CX-5 thế hệ mới','CX-8','CX-60','CX-90','MX-5'],PEUGEOT:['408','2008','3008','5008'],BMW:['3 Series','5 Series','7 Series','X1','X3','X5','X7'],MINI:['Cooper','Countryman','Aceman'],JEEP:['Wrangler','Gladiator','Grand Cherokee'],RAM:['RAM 1500'],'Tải, Bus':['Tải Van','Tải nhẹ máy xăng','Tải nhẹ máy dầu','Tải trung - Ben trung','Đầu kéo - Tải nặng - Ben nặng','Bus','Mini Bus']};
 const thKey=t=>{t=String(t||'').toUpperCase();if(/TẢI|BUS/.test(t))return 'Tải, Bus';return CAT[t]?t:''};
 let MODELS=[];
-function drawModels(th){const k=thKey(th),keys=k?[k]:Object.keys(CAT),opt=(b,m)=>{const v=k?m:(b==='Tải, Bus'?m:b+' '+m);MODELS.push(v);return `<option value="${v}">${m}</option>`};MODELS=[];
-  $('#dx').innerHTML='<option value="">Chọn</option>'+(k?CAT[k].map(m=>opt(k,m)).join(''):keys.map(b=>`<optgroup label="${b}">${CAT[b].map(m=>opt(b,m)).join('')}</optgroup>`).join(''))+'<option value="Chưa quyết định">Chưa quyết định</option>';MODELS.push('Chưa quyết định')}
+/* Sự kiện chung: chọn Thương hiệu trước, ô Dòng xe chỉ hiện xe của thương hiệu đó. Sự kiện riêng một hãng: bỏ bước chọn thương hiệu */
+let EVK='',THSEL='';
+function fillDx(k){MODELS=[];const opt=m=>{const v=EVK||k==='Tải, Bus'?m:k+' '+m;MODELS.push(v);return `<option value="${v}">${m}</option>`};
+  $('#dx').innerHTML='<option value="">'+(k?'Chọn dòng xe '+(k==='Tải, Bus'?'Tải, Bus':k):'Chọn thương hiệu trước')+'</option>'+(k?CAT[k].map(opt).join('')+'<option value="'+(EVK||k==='Tải, Bus'?'':k+' – ')+'Chưa quyết định">Chưa quyết định</option>':'');
+  MODELS.push('Chưa quyết định');$('#dx').disabled=!k}
+function drawModels(th){EVK=thKey(th);THSEL=EVK;$('#thBox').classList.toggle('hide',!!EVK);
+  if(!EVK){$('#thg').innerHTML=Object.keys(CAT).map(b=>`<button type="button" data-th="${b}">${b==='Tải, Bus'?'Tải, Bus':b}</button>`).join('');
+    $('#thg').querySelectorAll('button').forEach(b=>b.onclick=()=>{THSEL=b.dataset.th;$('#thg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));$('#thg').classList.remove('bad');fillDx(THSEL);$('#dx').focus()})}
+  fillDx(THSEL)}
+function pickModel(v){const k=Object.keys(CAT).find(b=>v.startsWith(b+' ')||CAT[b].includes(v));if(!EVK&&k&&k!==THSEL){THSEL=k;$('#thg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.th===k));fillDx(k)}$('#dx').value=v}
 async function rpc(fn,args){
   const r=await fetch(SB.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB.key},body:JSON.stringify(args)});
   if(!r.ok)throw new Error('HTTP '+r.status);return r.json();
@@ -218,6 +231,7 @@ $('#f').addEventListener('submit',async e=>{
     [!(ns>=1930&&ns<=yr-16),'#ns','Vui lòng nhập năm sinh (4 số, ví dụ 1985).'],
     [!$('#tinh').value,'#tinh','Vui lòng chọn tỉnh/thành phố.'],
     [!$('#dc').value.trim(),'#dc','Vui lòng nhập địa chỉ (xã/phường).'],
+    [!EVK&&!THSEL,'#thg','Vui lòng chọn thương hiệu quan tâm.'],
     [!$('#dx').value,'#dx','Vui lòng chọn dòng xe quan tâm.'],
     [!$('#xe_dung').value,'#xe_dung','Vui lòng chọn xe đang sử dụng.'],
     [!segs.tgm,seg('tgm'),'Vui lòng chọn thời gian dự kiến mua xe.'],
@@ -253,7 +267,7 @@ async function lookup(){
     const fill=(id,v)=>{const el=$('#'+id);if(el&&v&&!el.value.trim()){el.value=v;auto[id]=v}};
     fill('ten',cap(j.ten||''));fill('dc',j.dc||'');
     if(j.xh&&!segs.xh){setSeg('xh',j.xh);auto.xh=j.xh}
-    const xe=(j.xe||'').toLowerCase(),m=MODELS.filter(x=>x!=='Chưa quyết định').sort((a,b)=>b.length-a.length).find(x=>xe.includes(x.toLowerCase().replace(' thế hệ mới',''))||xe.includes(x.toLowerCase().replace(/^(kia|mazda|peugeot|bmw|mini|jeep|ram) /,'').replace(' thế hệ mới','')));if(m){$('#dx').value=m}
+    const xe=(j.xe||'').toLowerCase(),m=(EVK?CAT[EVK].slice():Object.keys(CAT).flatMap(b=>CAT[b].map(x=>b==='Tải, Bus'?x:b+' '+x))).sort((a,b)=>b.length-a.length).find(x=>xe.includes(x.toLowerCase().replace(' thế hệ mới',''))||xe.includes(x.toLowerCase().replace(/^(kia|mazda|peugeot|bmw|mini|jeep|ram) /,'').replace(' thế hệ mới','')));if(m){pickModel(m)}
     hit.className='hit'+(j.ci?' warn':'');
     hit.textContent=j.ci?(j.quac?'Số điện thoại này đã check-in và đã nhận quà ('+j.quac+').':'Số điện thoại này đã check-in.')
       :'Chào mừng Quý khách mời'+(j.tvn?' của tư vấn bán hàng '+j.tvn:'')+'! Thông tin đã được điền sẵn, Quý khách vui lòng kiểm tra lại.';
