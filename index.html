@@ -2744,9 +2744,10 @@ const EST=['Kế hoạch','Đang triển khai','Đã hoàn thành','Hủy'],KTT=
 // Trạng thái tự tính: có kết quả nhưng sự kiện chưa qua ngày diễn ra thì là "Đang triển khai", chỉ "Đã hoàn thành" khi đã qua ngày (hoặc người dùng tự chọn trạng thái)
 const evEnd=l=>{const sp=evSpan(l);if(sp)return sp.e;const t=String(l.tg||''),y=ly(l),mt=/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/.exec(t);if(mt)return (mt[3]||y)+'-'+pad2(+mt[2])+'-'+pad2(+mt[1]);const m=+l.m||12;return y+'-'+pad2(m)+'-'+pad2(lastD(+y,m))},
   evSt=l=>l.st||((l.kq&&(l.kq.q!==''||l.kq.hd!==''||(l.kq.ds||[]).length))?(evEnd(l)<new Date(Date.now()+7*36e5).toISOString().slice(0,10)?'Đã hoàn thành':'Đang triển khai'):'Kế hoạch');
+const evMk=l=>{const S=mkSR();if(!S||l.sr===CTY)return true;const r=srN(srR(l.sr));return S.includes(r)||S.includes(srN(l.sr))};
 function evData(){const m=f.m||CURM(),all=f.ep==='Cả năm',evB=t=>plOK(t)&&(t==='THACO AUTO'||brand==='Tất cả thương hiệu'||(brand==='Tất cả xe du lịch'&&CARB.slice(0,5).includes(t))||(brand==='Tất cả xe thương mại'&&t==='Xe Tải Bus')||(brand==='Tất cả DVPT'&&(t==='DVPT DL'||t==='DVPT Tải Bus'))||tbOf(brand)===t),
   q=(f.eq||'').trim().toLowerCase();
-  return PL.filter(l=>l.hth===TT&&evB(l.th)&&ly(l)===SY()&&(all||l.m===m)&&(!f.esr||l.sr===f.esr||l.sr===CTY)&&(!f.est||evSt(l)===f.est)&&(!f.eloai||(l.kenh||'Sự kiện')===f.eloai)&&(!q||[l.kenh,l.sp,l.th,l.dx,l.tg].join(' ').toLowerCase().includes(q)))}
+  return PL.filter(l=>l.hth===TT&&evB(l.th)&&evMk(l)&&ly(l)===SY()&&(all||l.m===m)&&(!f.esr||l.sr===f.esr||l.sr===CTY)&&(!f.est||evSt(l)===f.est)&&(!f.eloai||(l.kenh||'Sự kiện')===f.eloai)&&(!q||[l.kenh,l.sp,l.th,l.dx,l.tg].join(' ').toLowerCase().includes(q)))}
 const evkOf=id=>EVK.filter(e=>String(e.ev)===String(id)&&!e.hid);
 function evCust(ev){const q=(f.ecq||'').trim().toLowerCase();const r=[];ev.forEach(l=>{((l.kq||{}).ds||[]).forEach(x=>r.push({l,x}));evkOf(l.id).forEach(x=>r.push({l,x}))});return r.filter(({x})=>(!f.ett||(x.tt||'Quan tâm')===f.ett)&&(!q||[x.ten,x.sdt,x.dc,x.cccd,x.xe,x.qua,x.tvn].join(' ').toLowerCase().includes(q)))}
 const dgP=v=>String(v||'').replace(/\D/g,'');
@@ -2904,7 +2905,7 @@ function evDays(l){const t=String(l.tg||'').replace(/\s+/g,' '),y0=ly(l)||SY(),i
  return null}
 const evBr=t=>plOK(t)&&(t==='THACO AUTO'||brand==='Tất cả thương hiệu'||(brand==='Tất cả xe du lịch'&&CARB.slice(0,5).includes(t))||(brand==='Tất cả xe thương mại'&&t==='Xe Tải Bus')||(brand==='Tất cả DVPT'&&(t==='DVPT DL'||t==='DVPT Tải Bus'))||tbOf(brand)===t);
 function evCalV(){const y=SY(),m=f.m||CURM(),ym=y+'-'+pad2(m),td=new Date(Date.now()+7*36e5).toISOString().slice(0,10),nd=new Date(y,m,0).getDate(),
- A=PL.filter(l=>l.hth===TT&&evBr(l.th)&&(!f.esr||l.sr===f.esr||l.sr===CTY)&&evSt(l)!=='Hủy').map(l=>({l,sp:evDays(l)})),
+ A=PL.filter(l=>l.hth===TT&&evBr(l.th)&&evMk(l)&&(!f.esr||l.sr===f.esr||l.sr===CTY)&&evSt(l)!=='Hủy').map(l=>({l,sp:evDays(l)})),
  onD=T=>A.filter(x=>x.sp&&x.sp.s<=T&&T<=x.sp.e).map(x=>x.l),inR=(a,b)=>A.filter(x=>x.sp&&x.sp.s<=b&&x.sp.e>=a),
  M=inR(ym+'-01',ym+'-'+pad2(nd)),nod=A.filter(x=>!x.sp&&ly(x.l)===y&&x.l.m===m),d7=new Date(Date.now()+7*36e5+6*864e5).toISOString().slice(0,10),
  off=(new Date(y,m-1,1).getDay()+6)%7,cells=[];for(let i=0;i<off;i++)cells.push('<div></div>');
@@ -2920,7 +2921,7 @@ function evCalV(){const y=SY(),m=f.m||CURM(),ym=y+'-'+pad2(m),td=new Date(Date.n
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-evcal]');if(g&&me){f.evd=g.dataset.evcal;f.et='Theo ngày';render()}});
 function evDayV(){const td=new Date(Date.now()+7*36e5).toISOString().slice(0,10),D=f.evd||td,dd=new Date(D+'T00:00:00Z'),sh=n=>new Date(dd.getTime()+n*864e5).toISOString().slice(0,10),
  WD=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'],WS=['CN','T2','T3','T4','T5','T6','T7'],
- A=PL.filter(l=>l.hth===TT&&evBr(l.th)&&(!f.esr||l.sr===f.esr||l.sr===CTY)).map(l=>({l,sp:evDays(l)})),
+ A=PL.filter(l=>l.hth===TT&&evBr(l.th)&&evMk(l)&&(!f.esr||l.sr===f.esr||l.sr===CTY)).map(l=>({l,sp:evDays(l)})),
  on=x=>x.sp&&x.sp.s<=D&&D<=x.sp.e,L=A.filter(on).map(x=>x.l).sort((a,b)=>String(a.sr).localeCompare(String(b.sr))||String(a.kenh||'').localeCompare(String(b.kenh||''))),
  cnt=T=>A.filter(x=>x.sp&&x.sp.s<=T&&T<=x.sp.e&&evSt(x.l)!=='Hủy').length,
  wd0=(dd.getUTCDay()+6)%7,week=Array.from({length:7},(_,i)=>sh(i-wd0)),rel=D===td?'Hôm nay':D===new Date(Date.now()+7*36e5+864e5).toISOString().slice(0,10)?'Ngày mai':'',
@@ -2939,7 +2940,7 @@ document.addEventListener('change',e=>{if(e.target&&e.target.id==='evdd'&&e.targ
 const evActs=l=>`<td class="stk">${`<span style="display:inline-flex;gap:6px;align-items:center"><button class="btn sm pri" data-evk="${l.id}">Nhập kết quả</button>${actMenu(`<button class="btn sm" data-eve="${l.id}">Sửa sự kiện</button><button class="btn sm" data-ci="${l.id}" title="Mã QR để khách tự check-in, đối chiếu khách mời">QR check-in</button><button class="btn sm" data-evcp="${l.id}" title="Kế hoạch chi phí theo hạng mục và khoản chi thực tế">Kế hoạch &amp; chi phí</button><button class="btn sm" data-evcpp="${l.id}"${(l.cpk||[]).length||evLinks(l).length?'':' disabled title="Chưa có kế hoạch chi phí hoặc khoản chi nào"'}>In bảng kê chi phí</button><button class="btn sm" data-evp="${l.id}"${((l.kq&&l.kq.ds)||[]).length?'':' disabled title="Chưa có khách trong phần Kết quả"'}>In bảng kê khách hàng</button>`)}</span>`}</td>`;
 function eventsV(){
   if(me.r==='sales'||me.r==='mgr')return evSales();
-  const m=f.m||CURM(),all=f.ep==='Cả năm',tab=f.et||'Sự kiện',A=PL.filter(l=>l.hth===TT&&plOK(l.th)&&ly(l)===SY()),ev=evData(),C=evCust(ev),
+  const m=f.m||CURM(),all=f.ep==='Cả năm',tab=f.et||'Sự kiện',A=PL.filter(l=>l.hth===TT&&plOK(l.th)&&evMk(l)&&ly(l)===SY()),ev=evData(),C=evCust(ev),
   cost=a=>a.reduce((s,l)=>s+l.cty+l.pbh,0),kq=(a,k)=>a.reduce((s,l)=>s+(+((l.kq||{})[k])||0),0),tot=Math.round(cost(ev)/1e6*10)/10,
   by=Array.from({length:12},(_,i)=>cost(A.filter(l=>l.m===i+1))/1e6),mx=Math.max(1,...by),nk=ev.reduce((s,l)=>s+evAll(l).length,0),hd=kq(ev,'hd'),qt=kq(ev,'q'),
   pc=(a,b)=>b?Math.round(a/b*1000)/10+'%':'—',vnd=v=>v?Math.round(v).toLocaleString('de-DE'):'—',cy=cost(ev),
