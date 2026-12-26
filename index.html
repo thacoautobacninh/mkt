@@ -2305,7 +2305,7 @@ const rrOk=()=>me&&(['admin','marketing'].includes(me.r)||(me.r==='mgr'&&!me.gd&
 const lrDur=m=>{m=+m||0;if(m<60)return m+' phút';const h=Math.floor(m/60),r=m%60;if(h<48)return h+' giờ'+(r?' '+r+' phút':'');return Math.round(h/24)+' ngày'};
 /* Một bộ quy tắc: form & đọc lại */
 const LRB={cv:{on:false,gio:2,max:1,lv:true,h1:'08:00',h2:'17:30'},ton:{on:false,n:0,ngay:7},slot:{on:false,n:10}};
-const lrSum=x=>{const a=[];if(x.cv&&x.cv.on)a.push('chuyển sau '+String(x.cv.gio).replace('.',',')+'h'+(x.cv.lv?' làm việc':''));if(x.ton&&x.ton.on)a.push('bỏ qua TVBH tồn > '+x.ton.n+' khách');if(x.slot&&x.slot.on)a.push('≤ '+x.slot.n+' khách/ngày');return a.join(' · ')||'chia xoay vòng bình thường'};
+const lrSum=x=>{const a=[];if(x.cv&&x.cv.on)a.push('chuyển sau '+String(x.cv.gio).replace('.',',')+'h'+(x.cv.lv?' làm việc':''));if(x.ton&&x.ton.on)a.push('bỏ qua TVBH tồn từ '+((+x.ton.n||0)+1)+' khách');if(x.slot&&x.slot.on)a.push('≤ '+x.slot.n+' khách/ngày');return a.join(' · ')||'chia xoay vòng bình thường'};
 function lrRuleHtml(r,q,dis){const cv={...LRB.cv,...(r.cv||{})},tn={...LRB.ton,...(r.ton||{})},sl={...LRB.slot,...(r.slot||{})},
  hr=(id,v)=>`<select data-q="${q}" data-k="${id}" style="min-width:0;width:auto;flex:1 1 0"${dis}>${Array.from({length:33},(_,k)=>{const o=String(6+Math.floor(k/2)).padStart(2,'0')+(k%2?':30':':00');return `<option${o===v?' selected':''}>${o}</option>`}).join('')}</select>`,
  I=(k,v,w,a)=>`<input data-q="${q}" data-k="${k}" type="number" value="${v}" ${a||''} style="width:${w}px;min-width:0;flex:0 0 ${w}px"${dis}>`;
@@ -2319,15 +2319,15 @@ function lrRuleHtml(r,q,dis){const cv={...LRB.cv,...(r.cv||{})},tn={...LRB.ton,.
  </div>
  <div style="border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-bottom:8px">
   <label style="margin:0;display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" data-q="${q}" data-k="ton.on" style="width:auto;min-width:0"${tn.on?' checked':''}${dis}> 2. Không chia khách mới cho TVBH còn tồn khách chưa chăm sóc</label>
-  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:6px;font-size:13.5px">Bỏ qua TVBH đang có nhiều hơn ${I('ton.n',tn.n,64,'min="0" max="50"')} khách chưa chăm sóc (tính khách được chia trong ${I('ton.ngay',tn.ngay,56,'min="1" max="60"')} ngày gần nhất)</div>
-  <p class="legend" style="margin:4px 0 0">VD để 1: TVBH tồn 0–1 khách vẫn nhận bình thường; tồn từ 2 khách bị bỏ qua đến khi chăm bớt. Để 0: còn 1 khách chưa chăm là không nhận thêm.</p>
+  <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:6px;font-size:13.5px">Bỏ qua TVBH khi đang có từ ${I('ton.n',(+tn.n||0)+1,64,'min="1" max="51"')} khách chưa chăm sóc trở lên (tính khách được chia trong ${I('ton.ngay',tn.ngay,56,'min="1" max="60"')} ngày gần nhất)</div>
+  <p class="legend" style="margin:4px 0 0">VD để 1: TVBH còn 1 khách chưa chăm là chưa được nhận khách mới (phải chăm xong mới nhận tiếp). Để 2: được tồn 1 khách, đến khách chưa chăm thứ 2 thì bị bỏ qua.</p>
  </div>
  <div style="border:1px solid var(--line);border-radius:9px;padding:8px 10px">
   <label style="margin:0;display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" data-q="${q}" data-k="slot.on" style="width:auto;min-width:0"${sl.on?' checked':''}${dis}> 3. Định mức</label>
   <div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:6px;font-size:13.5px">Mỗi TVBH nhận tối đa ${I('slot.n',sl.n,70,'min="1" max="200"')} khách mới / ngày (tính cả khách được chuyển đến)</div>
  </div>`}
 function lrRuleRead(root,q){const g=k=>root.querySelector(`[data-q="${q}"][data-k="${k}"]`),b=k=>!!(g(k)&&g(k).checked),n=k=>+(g(k)||{}).value;
- return {cv:{on:b('cv.on'),gio:n('cv.gio'),lv:g('cv.lv').value==='1',h1:g('cv.h1').value,h2:g('cv.h2').value,max:n('cv.max')||1},ton:{on:b('ton.on'),n:n('ton.n')||0,ngay:n('ton.ngay')||7},slot:{on:b('slot.on'),n:n('slot.n')||10}}}
+ return {cv:{on:b('cv.on'),gio:n('cv.gio'),lv:g('cv.lv').value==='1',h1:g('cv.h1').value,h2:g('cv.h2').value,max:n('cv.max')||1},ton:{on:b('ton.on'),n:Math.max(0,(n('ton.n')||1)-1),ngay:n('ton.ngay')||7},slot:{on:b('slot.on'),n:n('slot.n')||10}}}
 const lrRuleChk=x=>!(x.cv.gio>0)?'Nhập số giờ lớn hơn 0.':x.cv.h1>=x.cv.h2?'Giờ kết thúc phải sau giờ bắt đầu.':'';
 /* Quy tắc khớp với phòng + thương hiệu (giống máy chủ: cụ thể hơn được ưu tiên, sau đó theo thứ tự) */
 const lrMatch=(RL,ph,th)=>RL.map((x,i)=>({x,i})).filter(({x})=>(!(x.phs||[]).length||x.phs.includes(ph))&&(!(x.ths||[]).length||x.ths.includes(th))).sort((a,b)=>((b.x.phs||[]).length>0)+((b.x.ths||[]).length>0)-((a.x.phs||[]).length>0)-((a.x.ths||[]).length>0)||a.i-b.i)[0];
