@@ -1587,6 +1587,9 @@ const avSR=()=>{const L=avSRs();if(!f.asr||!L.includes(f.asr))f.asr=L.includes('
 let avLastId=0;const avNewId=()=>(avLastId=Math.max(Date.now(),avLastId+1,mxId(AVPX)+1));
 const avPend=x=>x.tt==='yc'||x.tt==='tu',avIsS=()=>!!me&&me.r==='sales';
 /* Marketing: lập phiếu XUẤT kho của showroom mình phụ trách (không tick quản lý kho); chỉ sửa / xóa phiếu xuất do mình lập */
+/* Thủ kho = tài khoản được tick quản lý kho AVP của showroom */
+const avTK=sr=>[...new Set((typeof USERS!=='undefined'?USERS:[]).filter(u=>(u.avp||[]).includes(sr)&&u.st!=='off').map(u=>u.n).filter(Boolean))].join(' / '),avTKMe=sr=>!!me&&(me.avp||[]).includes(sr),
+  avDef=c=>{if(c.loai==='xuat'&&!avTKMe(c.sr)){c.giao=avTK(c.sr);c.nguoi=me.n||me.u}};
 const avMkX=sr=>!!me&&me.r==='marketing'&&(!(me.mks&&me.mks.length)||me.mks.includes(sr)),avXS=sr=>avEdS(sr)||avMkX(sr),avOwn=x=>!!x&&!avEdS(x.sr)&&avMkX(x.sr)&&x.by===me.u&&x.loai==='xuat'&&!x.tt;
 const avApS=sr=>!!me&&(me.avp||[]).includes(sr);
 const avBadge=()=>me&&me.r!=='sales'?AVPX.filter(x=>x.tt==='yc'&&avApS(x.sr)).length:0;
@@ -1716,7 +1719,7 @@ function avGForm(px,gid){const g0=gid?AVPG.find(o=>o.id===gid):null,x=AVPX.find(
  $('#ag_ok').onclick=()=>save(0);$('#ag_okp').onclick=()=>save(1)}
 function avForm(id,loai,iid,pre){const x=id?AVPX.find(o=>o.id===+id):null;if(id&&!x)return;const S=avIsS(),pend=!!x&&x.tt==='yc',ap=!S&&pend&&avApS(x.sr),ed=S?(!x||(x.by===me.u&&x.tt==='yc')):pend?ap:x?(avEdS(x.sr)||avOwn(x)):avXS(avSR()),mkO=!S&&!ap&&!avEdS(x?x.sr:avSR())&&ed,/* Marketing chỉ lập phiếu xuất */d=$('#dlg2'),td=avTd();if(!x&&!ed)return toast('Bạn chỉ được xem kho này. Quyền ghi phiếu do Quản trị tick trong Tài khoản.');
   const c=x?JSON.parse(JSON.stringify(x)):S?{loai:'xuat',sr:avSalesSR(),ngay:td,nguoi:me.n||me.u,giao:'',md:'',nd:'',ly:'',lines:[{i:'',sl:''}],ct:{},han:''}:{loai:loai||'xuat',sr:avSR(),ngay:td,nguoi:'',giao:me.n||me.u,md:'',nd:'',ly:'',lines:[{i:iid?+iid:'',sl:''}],ct:{},han:''};
-  if(pre&&!x)Object.assign(c,pre);if(ap&&!c.giao)c.giao=me.n||me.u;if(S){avLoadTon(c.sr);c.nguoi=me.n||me.u;if(!c.ct.bc)c.ct.bc={st:'no'}}
+  if(pre&&!x)Object.assign(c,pre);if(!x&&!S)avDef(c);/* người lập không phải thủ kho: Bên giao = thủ kho, Người nhận = người đang đăng nhập */if(ap&&!c.giao)c.giao=me.n||me.u;if(S){avLoadTon(c.sr);c.nguoi=me.n||me.u;if(!c.ct.bc)c.ct.bc={st:'no'}}
   if(!c.ct)c.ct={};avCTs(c).forEach(k=>{if(!c.ct[k])c.ct[k]={st:'no'}});d.style.width='min(760px,96vw)';
   const people=[...new Set([me.n,...TV.map(t=>t.n)].filter(Boolean))];
   const draw=()=>{const CK=S?avCTs(c).filter(k=>k==='dx'):avCTs(c),dis=ed?'':' disabled',x2=c.loai==='xuat',opts=(AVPI.length||!SBON?0:(avFull||(avFull=1,syncPull(true))),AVPI.filter(a=>!a.an||c.lines.some(l=>+l.i===a.id))).sort((a,b)=>a.ten.localeCompare(b.ten,'vi'));
@@ -1727,8 +1730,8 @@ function avForm(id,loai,iid,pre){const x=id?AVPX.find(o=>o.id===+id):null;if(id&
    <div><label>Loại phiếu *</label><select id="av_lo"${dis}${x||S||mkO?' disabled':''}>${Object.keys(AVL).map(k=>`<option value="${k}"${c.loai===k?' selected':''}>${AVL[k][0]}</option>`).join('')}</select></div>
    <div><label>Kho *</label><select id="av_sr"${dis}${x||S?' disabled':''}>${(S?[c.sr]:avSRs().filter(s=>(mkO?avMkX(s):avEdS(s))||s===c.sr)).map(s=>`<option${c.sr===s?' selected':''}>${esc(s)}</option>`).join('')}</select></div>
    <div><label>Ngày *</label><input type="date" id="av_d" value="${esc(c.ngay)}"${dis}></div>
-   ${c.loai==='xuat'||c.loai==='nhap'?`<div><label>${x2?'Bên giao (quản lý kho)'+(S?'':' *'):'Người nhập'}</label>${S?`<input value="${esc(c.giao||'MKT điền khi duyệt')}" disabled>`:`<input id="av_g" value="${esc(c.giao||'')}"${dis} list="av_pp">`}</div>
-   <div><label>${x2?'Người nhận *':'Nhà cung cấp / người giao'}</label><input id="av_n" value="${esc(c.nguoi||'')}"${S?' disabled':dis} list="av_pp"></div>
+   ${c.loai==='xuat'||c.loai==='nhap'?`<div><label>${x2?'Bên giao (quản lý kho)'+(S?'':' *'):'Người nhập'}</label>${S?`<input value="${esc(c.giao||'MKT điền khi duyệt')}" disabled>`:`<input id="av_g" value="${esc(c.giao||'')}"${mkO&&avTK(c.sr)?' disabled title="Thủ kho được giao quyền quản lý kho AVP của showroom"':dis} list="av_pp">`}</div>
+   <div><label>${x2?'Người nhận *':'Nhà cung cấp / người giao'}</label><input id="av_n" value="${esc(c.nguoi||'')}"${S||mkO?' disabled':dis} list="av_pp"></div>
    <div><label>${x2?'Mục đích *':'Nguồn nhập'}</label>${x2?`<select id="av_md"${dis}><option value="">Chọn</option>${AVMD.map(o=>`<option${c.md===o?' selected':''}>${o}</option>`).join('')}</select>`:`<input id="av_md" value="${esc(c.md||'')}"${dis} placeholder="VD: Marketing Miền Bắc cấp">`}</div>`:''}
    ${x2&&!S?`<div style="grid-column:1/-1"><label>Thuộc sự kiện <span class="legend" style="font-weight:400">(để AVP lên bảng kê chi tiết của sự kiện)</span></label><select id="av_ev"${dis}><option value="">— Không thuộc sự kiện —</option>${avEvOpts(c)}</select></div>`:''}
    <div style="grid-column:1/-1"><label>${x2?'Nội dung (để … ) *':'Diễn giải'}</label><input id="av_nd" value="${esc(c.nd||'')}"${dis} placeholder="${x2?'VD: Tặng khách hàng giao xe Nguyễn Văn A':c.loai==='kk'?'VD: Kiểm kê cuối tháng, lệch do hỏng':c.loai==='td'?'VD: Tồn kho theo sheet KHO AVP':'VD: Nhập theo phiếu cấp số …'}"></div>
@@ -1751,7 +1754,7 @@ function avForm(id,loai,iid,pre){const x=id?AVPX.find(o=>o.id===+id):null;if(id&
   const bind=()=>{$('#av_c').onclick=()=>d.close();if(x)avGBind(d,x);const pr=$('#av_pr');if(pr)pr.onclick=()=>{d.close();avPrint(x.id)};
    document.querySelectorAll('[data-avf]').forEach(e=>e.onclick=ev=>{ev.preventDefault();hdOpen((c.ct[e.dataset.avf]||{}).f)});if(!ed)return;
    $('#av_lo')&&($('#av_lo').onchange=()=>{rd();c.loai=$('#av_lo').value;c.ct={};avCTs(c).forEach(k=>c.ct[k]={st:'no'});draw()});
-   $('#av_sr')&&($('#av_sr').onchange=()=>{rd();c.sr=$('#av_sr').value;draw()});
+   $('#av_sr')&&($('#av_sr').onchange=()=>{rd();c.sr=$('#av_sr').value;if(!x)avDef(c);draw()});
    $('#av_ev')&&($('#av_ev').onchange=()=>{rd();const l=PL.find(z=>z.id===+c.ev);if(l){if(!c.md)c.md='Sự kiện';if(!c.nd)c.nd='Sự kiện: '+evNm(l)+(l.tg?' ('+l.tg+')':'')}draw()});
    document.querySelectorAll('[data-avl],[data-avck],[data-avkc]').forEach(e=>e.onchange=()=>{if(e.dataset.avl&&e.value==='__new'){rd();c.lines[+e.dataset.avl].i='';c.lines[+e.dataset.avl].nw={ten:'',dvt:'Cái'};return draw()}if(e.dataset.avkc&&e.checked){const o=document.querySelector('[data-avck="'+e.dataset.avkc+'"]');if(o)o.checked=false}if(e.dataset.avck&&e.checked){const o=document.querySelector('[data-avkc="'+e.dataset.avck+'"]');if(o)o.checked=false}rd();if(!S&&(e.dataset.avck||e.dataset.avkc)&&avNoR(c).length&&!c.han){const t=new Date((c.ngay||td)+'T00:00:00Z');t.setUTCDate(t.getUTCDate()+7);c.han=t.toISOString().slice(0,10)}draw()});
    document.querySelectorAll('[data-avr]').forEach(e=>e.onclick=()=>{rd();c.lines.splice(+e.dataset.avr,1);draw()});
