@@ -544,7 +544,7 @@ let MLOG=[];try{MLOG=JSON.parse(localStorage.getItem('thaco_mlog')||'[]')}catch(
 const mlSave=()=>{try{localStorage.setItem('thaco_mlog',JSON.stringify(MLOG.slice(0,60)))}catch(e){}},mOK=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v||'');
 async function mailTargets(l){const t=tvOf(l.tv);if(!t)return {to:[],cc:[]};let to=[],cc=[];const a=USERS.find(x=>x.u===t.u);to.push((a&&a.email)||t.em||'');
  if(SBON){try{const j=await rpc('app_mail_targets',{p_token:TK,p_tv:t.u,p_th:l.th,p_sr:t.sr,p_ph:t.ph});to=to.concat(j.to||[]);cc=cc.concat(j.cc||[])}catch(e){}}
- else USERS.forEach(x=>{if(!x.email||x.st==='cho')return;if(x.r==='mgr'&&x.sr===t.sr&&(!x.ph||x.ph===t.ph))to.push(x.email);if(x.r==='admin')cc.push(x.email);if(x.r==='marketing'&&(x.bs||[]).includes(l.th))cc.push(x.email)});
+ else USERS.forEach(x=>{if(!x.email||x.st==='cho')return;if(x.r==='mgr'&&x.sr===t.sr&&(!x.ph||x.ph===t.ph))to.push(x.email)});
  const u=a=>[...new Set(a.map(x=>(x||'').trim().toLowerCase()).filter(mOK))];to=u(to);cc=u(cc).filter(x=>!to.includes(x));return {to,cc}}
 const maskPh=p=>{p=String(p||'').replace(/\D/g,'');return p.length>=8?p.slice(0,2)+'xxxx'+p.slice(-3):''};
 function mailHtml(l,t){const m=/(\d+)\/(\d+)/.exec(l.t||''),dm=m?m[1].padStart(2,'0')+'/'+m[2].padStart(2,'0'):'',c='border:1px solid #000;padding:6px 8px',h=['Khách hàng','SĐT','Nguồn Data','Dòng xe','Thương hiệu','Showroom','Phòng BH','Ngày'],v=[l.kh,maskPh(l.sdt),l.nguon||'',l.dx||'',l.th,t.sr,t.ph,dm];
