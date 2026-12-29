@@ -1017,7 +1017,8 @@ function dgExport(){if(DGV)return saveFile('Bao-cao-hieu-qua-Digital-theo-dong-x
 let DGV=null;
 const adsIn=r=>ADS.filter(x=>x.d&&(!r[0]||x.d>=r[0])&&(!r[1]||x.d<=r[1])),adQk=x=>[adSr(x),tbOf(x.th),x.d.slice(0,7),nccS(x.ncc)].join('|'),
   /* Phần đề nghị thanh toán được cộng thêm khi đã có số Looker của cùng showroom - thương hiệu - tháng - NCC: Looker đủ kênh theo kế hoạch thì 0; còn thiếu kênh (vd mới có Google, chưa có Facebook) thì chỉ cộng phần vượt quá số Looker */
-  adQs=A=>{const M={};A.forEach(x=>{const o=M[adQk(x)]=M[adQk(x)]||{s:0};o.s+=+x.cp||0;o[x.kenh==='Google'?'g':'f']=1});PL.forEach(l=>{const h=plCh(l),o=h&&plDg(l)&&M[[srN(srR(l.sr)),tbOf(l.th),ly(l)+'-'+String(l.m).padStart(2,'0'),nccS(l.ncc)].join('|')];if(o&&!o[h]&&((+l.cty||0)+(+l.pbh||0)))o.p=1});return (k,v)=>{const o=M[k];if(!o)return v;if(!o.p)return 0;const u=Math.min(o.s,v);o.s-=u;return v-u}},
+  adQs=A=>{const M={};A.forEach(x=>{const o=M[adQk(x)]=M[adQk(x)]||{s:0};o.s+=+x.cp||0;o[x.kenh==='Google'?'g':'f']=1});PL.forEach(l=>{const h=plCh(l),kk=[srN(srR(l.sr)),tbOf(l.th),ly(l)+'-'+String(l.m).padStart(2,'0'),''].join('|'),o=h&&plDg(l)&&(M[kk.slice(0,-1)+'|'+nccS(l.ncc)]||M[kk]);if(o&&!o[h]&&((+l.cty||0)+(+l.pbh||0)))o.p=1});/* Số Looker chưa gắn nhà cung cấp (vd Cao Bằng, Lạng Sơn) vẫn khớp với đề nghị thanh toán của cùng showroom - thương hiệu - tháng, tránh cộng 2 lần */
+    return (k,v)=>{const o=M[k]||M[k.replace(/\|[^|]*$/,'|')];if(!o)return v;if(!o.p)return 0;const u=Math.min(o.s,v);o.s-=u;return v-u}},
   dgBs=()=>LTH().length?LTH():ALL.includes(brand)?[brand]:[],
   dxK=t=>String(t||'').toLowerCase().replace(/[\s\-_.]/g,''),
   /* Tên xe đầy đủ trong bảng kê HĐ (VD "Mazda CX-5 2.0 Premium Active", "New Seltos 1.5L Luxury") -> dòng xe trong danh mục: khớp đầu tên, dài nhất, dừng ở ranh giới từ */
