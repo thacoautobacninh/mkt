@@ -2438,7 +2438,7 @@ function printDoc(id){const c=costs.find(x=>x.id===id);if(!okA(c))return toast('
   </div>`;
   ($('#pxl').style.display='none',$('#paper')).innerHTML=front+back;
   /* Có giấy ủy quyền thanh toán: mục chuyển khoản ghi thông tin người được ủy quyền */
-  {const q=INV[c.id]&&INV[c.id].uq;if(q&&q.on){const dot='....................................',V=v=>v?esc(v):dot,put=I=>document.querySelectorAll(`[data-pay="${c.id}"]`).forEach(el=>el.innerHTML=`Hình thức: Chuyển Khoản<br>Người nhận tiền (được ủy quyền): ${V(I.ten)}${I.cv?' – '+esc(I.cv):''}<br>Số CCCD: ${V(I.cccd)}<br>Số tài khoản: ${V(I.stk)}<br>Tại ngân hàng: ${V(I.nh)}`);put({});uqGet(q.u||c.by||(me&&me.u)).then(P=>put(P.info||{})).catch(e=>toast('Không tải được thông tin người được ủy quyền: '+e.message))}}
+  {const q=INV[c.id]&&INV[c.id].uq;if(q&&q.on){const dot='....................................',V=v=>v?esc(v):dot,put=I=>document.querySelectorAll(`[data-pay="${c.id}"]`).forEach(el=>el.innerHTML=`Hình thức: Chuyển Khoản<br>Chủ tài khoản: ${V(I.ten)}<br>Số tài khoản: ${V(I.stk)}<br>Tại ngân hàng: ${V(I.nh)}`);put({});uqGet(q.u||c.by||(me&&me.u)).then(P=>put(P.info||{})).catch(e=>toast('Không tải được thông tin người được ủy quyền: '+e.message))}}
   if(INV[c.id]){const pp=$('#pp'),t0=pp.textContent;pp.disabled=true;pp.textContent='Đang tải hóa đơn…';hdPrintAdd(c).catch(e=>toast('Không thêm được trang hóa đơn: '+e.message)).finally(()=>{pp.disabled=false;pp.textContent=t0})}
   p.style.display='block';$('#pp').onclick=()=>{try{window.print()}catch(e){toast('Hãy dùng Ctrl+P để in.')}};$('#px').onclick=()=>{p.style.display='none'}}
 /* ===== Quản lý data nạp cũ (chỉ Quản trị): lọc rồi đánh dấu đã liên hệ, chuyển showroom / tư vấn, hoặc xóa hàng loạt ===== */
