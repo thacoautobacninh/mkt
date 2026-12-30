@@ -143,7 +143,7 @@ const leads=[
  ['20:46 16/11/2026','Khách mẫu 3','0900 000 013','Đã liên hệ','KHQT','—','Bắc Ninh','Tải','Tải nhẹ máy dầu'],
  ['22:22 16/11/2026','Khách mẫu 4','0900 000 014','Đã liên hệ','Fail','Không có nhu cầu','Bắc Ninh','Tải','Đầu kéo - Tải nặng']
 ];
-let events=[];const EVP=[],EVK=[],ADS=[];
+let events=[];const EVP=[],EVK=[],ADS=[],DDP=[];
 const docs=[['Brochure / Tờ rơi','LEAFLET XE TẢI VAN ĐIỆN THACO TOWNER E','Tải nhẹ','15/9/2026'],['Brochure / Tờ rơi','CATALOGUE THACO CRUIZER 78S','Bus ghế THACO','27/7/2026'],['Brochure / Tờ rơi','BROCHURE SINOTRUK T7H','Đầu kéo','4/6/2026'],['Brochure / Tờ rơi','BROCHURE THACO LINKER BEN','Ben trung','4/6/2026'],['Báo cáo','BÁO CÁO SỰ KIỆN TRƯNG BÀY SINOTRUK T7H','Đầu kéo','—'],['Kế hoạch Marketing','KẾ HOẠCH MKT THACO LINKER AMT','Tải trung','—']];
 const pol=[['THACO TRUCK',[['—','Mẫu LOGO truyền thông THACO TRUCK'],['08/04/2026','Quy chuẩn thiết kế ứng dụng ND thương hiệu THACO TRUCK'],['08/04/2026','Thiết kế quà tặng KH xe Tải'],['26/05/2026','Thiết kế bộ Pano hình ảnh xe Tải'],['22/10/2026','Format cập nhật thông tin bàn giao Lô xe']]],['THACO BUS',[['—','Mẫu LOGO truyền thông THACO BUS'],['08/04/2026','Quy chuẩn thiết kế nhận diện thương hiệu THACO BUS'],['24/09/2026','Thư cảm ơn khách hàng xe Bus'],['08/04/2026','Thiết kế quà tặng KH xe Bus']]]];
 customers[0].th='Xe Tải';customers[1].th='Xe Bus';customers[2].th='Xe Tải';
@@ -505,7 +505,7 @@ async function tvdgForm(){const d=$('#dlg2');d.style.width='min(1400px,97vw)';co
    srO=l=>{const t=tvOf(l.tv);return (t&&t.sr)||srN(l.dv)},hm=v=>v==null?'—':v<60?Math.round(v)+' phút':v<1440?(Math.floor(v/60)+' giờ'+(Math.round(v%60)?' '+Math.round(v%60)+'p':'')):(Math.round(v/144)/10).toString().replace('.',',')+' ngày',
    pc=(a,b)=>b?Math.round(a/b*1000)/10:null,pcs=v=>v==null?'—':String(v).replace('.',',')+'%',med=a=>{if(!a.length)return null;const b=[...a].sort((x,y)=>x-y),k=b.length>>1;return b.length%2?b[k]:(b[k-1]+b[k])/2};
   const loadMv=async()=>{TVDG.mv=null;if(!(typeof SBON!=='undefined'&&SBON&&TK)){TVDG.mv=[];return}try{TVDG.mv=await rpc('app_lead_moves',{p_token:TK,p_from:TVDG.f,p_to:TVDG.t})||[]}catch(e){TVDG.mv=[]}draw()};
-  const DP=ADS.find(x=>x._k==='ddp'),tbG=t=>{const b=tbOf(t);return ['KIA','MAZDA','PEUGEOT','BMW'].includes(b)?b:'Xe Tải Bus'},d8=x=>x?x.slice(8,10)+'/'+x.slice(5,7)+'/'+x.slice(0,4):'',
+  const DP=ddpAll(),tbG=t=>{const b=tbOf(t);return ['KIA','MAZDA','PEUGEOT','BMW'].includes(b)?b:'Xe Tải Bus'},d8=x=>x?x.slice(8,10)+'/'+x.slice(5,7)+'/'+x.slice(0,4):'',
    KNOK=/^facebook thuong hieu$/,/* theo hướng dẫn gửi TVBH: khách Marketing chọn kênh tiếp xúc "Facebook Thương hiệu" */
    ddErr=(l,t)=>{if(!DP)return null;const p=khdPh(l.sdt),e=p&&DP.m[p+'|'+tbG(l.th)],E=[];
      if(!e){if(['KHQT','GDTD','KHĐ'].includes(l.pl)&&(DP.srs||[]).includes(srO(l)==='Từ Sơn'?'Võ Cường':srO(l))&&ldDate(l)<=DP.mx)E.push('Chưa có phiếu nhu cầu trên DDMS (web đã phân loại '+l.pl+')');return E.length?E:null}
@@ -1014,11 +1014,16 @@ function ddmsOpen(){if(!['admin','marketing'].includes(me.r))return toast('Chỉ
     try{if(fl){const sh=await xlsxRead(await fl.arrayBuffer());for(const s of sh){const p=ddmsParse(s.rows);if(p){rows=p;break}}}else{const t=$('#dd_t').value.trim();if(!t)return E('Chọn file hoặc dán bảng.');const sep=t.includes('\t')?'\t':t.includes(';')?';':t.includes('|')?'|':',';rows=ddmsParse(t.split(/\r?\n/).map(l=>l.split(sep)))}}catch(e){return E('Không đọc được: '+(e.message||e))}
     if(!rows)return E('Không thấy dòng tiêu đề có cột "Số điện thoại" và "Số hợp đồng" hoặc "Số phiếu".');if(!rows.length)return E('File không có dòng nào có số điện thoại.');DDM={rows,R:rows[0].kind==='pn'?ddmsMatchPn(rows):ddmsMatch(rows),file:fl?fl.name:'Dán bảng'};if(rows[0].kind==='pn'){DDM.txn=txdSave(rows);ddpSave(rows)}ddmsDraw()}}
 /* Lưu thông tin phiếu nhu cầu DDMS theo SĐT|thương hiệu (TVBH, kênh tiếp xúc, ngày TX đầu, số phiếu) để đánh giá TVBH nhập DDMS đúng/sai */
-function ddpSave(rows){const W=rows.filter(x=>x.sdt);if(!W.length)return 0;let o=ADS.find(x=>x._k==='ddp');if(!o){o={_k:'ddp',ddp:1,m:{},srs:[],mx:'',th:'',sr:''};ADS.push(o)}const m={...(o.m||{})},S=new Set(o.srs||[]);let mx=o.mx||'';
-  W.forEach(x=>{const k=x.sdt+'|'+x.th,c=m[k],dt=x.lp||x.nt||x.td||'';if(!c||(dt&&dt>=(c[4]||'')))m[k]=[x.tv||'',x.kn||'',x.td||'',x.pn||'',dt,x.sr||''];if(x.sr)S.add(x.sr);if(dt>mx)mx=dt});
-  o.m=m;o.srs=[...S];o.mx=mx;o.at=nowS();o.by=me.n||me.u;if(typeof syncSoon==='function')syncSoon();return W.length}
+/* Lưu theo từng showroom (mỗi showroom 1 bản) để Marketing showroom và quản lý showroom xem được phần của mình; tải file mới chỉ cập nhật thêm, không cần tải lại mỗi lần xem */
+function ddpSave(rows){const S=mkSR(),W=rows.filter(x=>x.sdt&&x.sr&&(!S||S.includes(x.sr)||(x.sr==='Võ Cường'&&S.includes('Từ Sơn'))));if(!W.length)return 0;const G={};W.forEach(x=>(G[x.sr]=G[x.sr]||[]).push(x));
+  Object.entries(G).forEach(([sr,A])=>{let o=DDP.find(x=>x.sr===sr);if(!o){o={_k:'ddp_'+sr,ddp:1,sr,m:{},mx:''};DDP.push(o)}const m={...(o.m||{})};let mx=o.mx||'';
+    A.forEach(x=>{const k=x.sdt+'|'+x.th,c=m[k],dt=x.lp||x.nt||x.td||'';if(!c||(dt&&dt>=(c[4]||'')))m[k]=[x.tv||'',x.kn||'',x.td||'',x.pn||'',dt,sr];if(dt>mx)mx=dt});
+    o.m=m;o.mx=mx;o.at=nowS();o.by=me.n||me.u});
+  if(typeof syncSoon==='function')syncSoon();return W.length}
+const ddpAll=()=>{if(!DDP.length)return null;const m={},srs=[];let mx='',at='',by='';DDP.forEach(o=>{Object.assign(m,o.m||{});srs.push(o.sr);if((o.mx||'')>mx)mx=o.mx;if((o.at||'')&&(!at||ldTsCmp(o.at,at)>0)){at=o.at;by=o.by||''}});return {m,srs,mx,at,by}},
+  ldTsCmp=(a,b)=>{const f=x=>{const r=/(\d{1,2}):(\d{2})\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(x||'');return r?r[5]+r[4].padStart(2,'0')+r[3].padStart(2,'0')+r[1].padStart(2,'0')+r[2]:''};return f(a)<f(b)?-1:f(a)>f(b)?1:0};
 /* Lưu ngày TX đầu theo SĐT (giữ ngày sớm nhất) để xét nguồn HĐ trong bảng kê hợp đồng */
-function txdSave(rows){const W=rows.filter(x=>x.td&&x.sdt);if(!W.length)return 0;let o=ADS.find(x=>x._k==='txd');if(!o){o={_k:'txd',txd:1,m:{},th:'',sr:''};ADS.push(o)}const m={...(o.m||{})};let n=0;W.forEach(x=>{const c=m[x.sdt];if(!c||x.td<c[0]){m[x.sdt]=[x.td,x.tv||'',x.pn||''];n++}});if(n){o.m=m;o.at=nowS();o.by=me.n||me.u;if(typeof syncSoon==='function')syncSoon()}return W.length}
+function txdSave(rows){if(mkSR())return 0;const W=rows.filter(x=>x.td&&x.sdt);if(!W.length)return 0;let o=ADS.find(x=>x._k==='txd');if(!o){o={_k:'txd',txd:1,m:{},th:'',sr:''};ADS.push(o)}const m={...(o.m||{})};let n=0;W.forEach(x=>{const c=m[x.sdt];if(!c||x.td<c[0]){m[x.sdt]=[x.td,x.tv||'',x.pn||''];n++}});if(n){o.m=m;o.at=nowS();o.by=me.n||me.u;if(typeof syncSoon==='function')syncSoon()}return W.length}
 /* Mẫu "Báo cáo chi tiết khách hàng tiềm năng" (phiếu nhu cầu, trạng thái tiếp xúc): đề xuất nâng phân loại trên web theo trạng thái DDMS, không bao giờ hạ */
 const DDSUG=st=>/booking|test ?drive|appointment/i.test(st||'')?'GDTD':/prospect|warm|contact/i.test(st||'')?'KHQT':'',DDRK=p=>({KHQT:1,GDTD:2,'KHĐ':3}[p]||0);
 function ddmsMatchPn(D){const ix={};LD.forEach(l=>{const p=khdPh(l.sdt);if(p)(ix[p]=ix[p]||[]).push(l)});const tb=t=>{const b=tbOf(t);return ['KIA','MAZDA','PEUGEOT','BMW'].includes(b)?b:'Xe Tải Bus'};const R={up:[],ok:[],no:0};
@@ -4059,6 +4064,7 @@ const COLS={
  sign:{g:()=>signs,front:1,meta:s=>({th:s.th?[s.th]:[],by:s.by||'',srs:s.srs||[]}),uk:'ma',gen:a=>'TK-'+padN(Math.max(0,...a.map(x=>+String(x.ma).replace(/\D/g,'')||0))+1,4)},
  event:{g:()=>events,meta:e=>({th:e.th?[e.th]:[]})},
  evp:{g:()=>EVP,meta:()=>({})},
+ ddp:{g:()=>DDP,meta:x=>({srs:x.sr?[x.sr]:[]})},
  ads:{g:()=>ADS,meta:x=>({th:x.th?[x.th]:[],srs:x.sr?[x.sr]:[]})},
  avp:{g:()=>AVPI,meta:()=>({th:[]}),uk:'id',gen:a=>mxId(a)+1},
  avpg:{g:()=>AVPG,front:1,meta:x=>({th:[],sr:x.sr||'',by:x.by||'',tv:x.tvu||'',px:String(x.px||'')}),uk:'id',gen:a=>mxId(a)+1},
@@ -4079,7 +4085,7 @@ const selBusy=()=>{try{const s=getSelection();if(!s||s.isCollapsed||!String(s).t
 const busyUI=()=>!!document.querySelector('dialog[open]')||selBusy()||(/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')&&Date.now()-lastKey<4000);
 function synStat(msg,bad){const w=$('#who');if(!w)return;let s=$('#syn');if(!s){s=document.createElement('span');s.id='syn';s.style.cssText='margin-left:10px;font-size:12px';w.after(s)}
  s.style.color=bad?'#fecaca':'inherit';s.style.opacity=bad?1:.85;s.textContent=msg||(SYN.on?'● Đã đồng bộ '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'')}
-function resetData(){TASKS.length=0;AVPI.length=0;AVPX.length=0;AVPG.length=0;CAMP.length=0;NCC.length=0;LD.length=0;customers.length=0;costs.length=0;PL.length=0;EVP.length=0;EVK.length=0;ADS.length=0;signs.length=0;events.length=0;LIB.pol.length=0;LIB.doc.length=0;KP={};INV={};plId=1;libId=1;Object.keys(DX).forEach(k=>delete DX[k]);Object.assign(DX,JSON.parse(JSON.stringify(DX0)));for(const c in COLS){SN[c]=new Map();VER[c]=new Map()}}
+function resetData(){TASKS.length=0;AVPI.length=0;AVPX.length=0;AVPG.length=0;CAMP.length=0;NCC.length=0;LD.length=0;customers.length=0;costs.length=0;PL.length=0;EVP.length=0;DDP.length=0;EVK.length=0;ADS.length=0;signs.length=0;events.length=0;LIB.pol.length=0;LIB.doc.length=0;KP={};INV={};plId=1;libId=1;Object.keys(DX).forEach(k=>delete DX[k]);Object.assign(DX,JSON.parse(JSON.stringify(DX0)));for(const c in COLS){SN[c]=new Map();VER[c]=new Map()}}
 function removeLocal(c,k){const col=COLS[c];if(col.rm)col.rm(k);else{const a=col.g(),i=a.findIndex(r=>r._k===k);if(i>=0)a.splice(i,1)}VER[c].delete(k);SN[c].delete(k);col.post&&col.post()}
 function dedupe(){for(const c in COLS){const col=COLS[c];if(!col.uk)continue;const a=col.g(),V=VER[c],seen=new Set();a.forEach(r=>{if(V.has(r._k))seen.add(String(r[col.uk]))});
  a.forEach(r=>{if(V.has(r._k))return;const v=String(r[col.uk]);if(!v||v==='undefined'||seen.has(v))r[col.uk]=col.gen(a);seen.add(String(r[col.uk]))})}}
