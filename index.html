@@ -3010,12 +3010,15 @@ const EST=['Kế hoạch','Đang triển khai','Đã hoàn thành','Hủy'],KTT=
 // Trạng thái tự tính: có kết quả nhưng sự kiện chưa qua ngày diễn ra thì là "Đang triển khai", chỉ "Đã hoàn thành" khi đã qua ngày (hoặc người dùng tự chọn trạng thái)
 const evEnd=l=>{const sp=evSpan(l);if(sp)return sp.e;const t=String(l.tg||''),y=ly(l),mt=/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/.exec(t);if(mt)return (mt[3]||y)+'-'+pad2(+mt[2])+'-'+pad2(+mt[1]);const m=+l.m||12;return y+'-'+pad2(m)+'-'+pad2(lastD(+y,m))},
   evSt=l=>l.st||((l.kq&&(l.kq.q!==''||l.kq.hd!==''||(l.kq.ds||[]).length))?(evEnd(l)<new Date(Date.now()+7*36e5).toISOString().slice(0,10)?'Đã hoàn thành':'Đang triển khai'):'Kế hoạch');
+/* Marketing xem được sự kiện của nhau (chỉ xem): sự kiện ngoài phạm vi lấy từ bản tóm tắt evp (không có ngân sách, kết quả) */
+const EVA=()=>{const own=PL.filter(l=>l.hth===TT);if(me.r!=='marketing')return own;const ids=new Set(own.map(l=>String(l.id)));return own.concat(EVP.filter(e=>e&&e.hth===TT&&!ids.has(String(e.id))).map(e=>{const x={...e,m:+e.m,_ro:1};if(!x.st&&x.kqs)x.st=evEnd(x)<new Date(Date.now()+7*36e5).toISOString().slice(0,10)?'Đã hoàn thành':'Đang triển khai';return x}))},
+  evRW=l=>!!l&&!l._ro&&plOK(l.th),evMkV=l=>me.r==='marketing'||evMk(l),evById=id=>PL.find(x=>x.id===+id)||(EVA().find(x=>String(x.id)===String(id))||null);
 const evMk=l=>{const S=mkSR();if(!S||l.sr===CTY)return true;const r=srN(srR(l.sr));return S.includes(r)||S.includes(srN(l.sr))};
-function evData(){const m=f.m||CURM(),all=f.ep==='Cả năm',evB=t=>plOK(t)&&(t==='THACO AUTO'||brand==='Tất cả thương hiệu'||(brand==='Tất cả xe du lịch'&&CARB.slice(0,5).includes(t))||(brand==='Tất cả xe thương mại'&&t==='Xe Tải Bus')||(brand==='Tất cả DVPT'&&(t==='DVPT DL'||t==='DVPT Tải Bus'))||tbOf(brand)===t),
+function evData(){const m=f.m||CURM(),all=f.ep==='Cả năm',evB=t=>evSee(t)&&(t==='THACO AUTO'||brand==='Tất cả thương hiệu'||(brand==='Tất cả xe du lịch'&&CARB.slice(0,5).includes(t))||(brand==='Tất cả xe thương mại'&&t==='Xe Tải Bus')||(brand==='Tất cả DVPT'&&(t==='DVPT DL'||t==='DVPT Tải Bus'))||tbOf(brand)===t),
   q=(f.eq||'').trim().toLowerCase();
-  return PL.filter(l=>l.hth===TT&&evB(l.th)&&evMk(l)&&ly(l)===SY()&&(all||l.m===m)&&(!f.esr||l.sr===f.esr||l.sr===CTY)&&(!f.est||evSt(l)===f.est)&&(!f.eloai||(l.kenh||'Sự kiện')===f.eloai)&&(!q||[l.kenh,l.sp,l.th,l.dx,l.tg].join(' ').toLowerCase().includes(q)))}
+  return EVA().filter(l=>evB(l.th)&&evMkV(l)&&ly(l)===SY()&&(all||l.m===m)&&(!f.esr||l.sr===f.esr||l.sr===CTY)&&(!f.est||evSt(l)===f.est)&&(!f.eloai||(l.kenh||'Sự kiện')===f.eloai)&&(!q||[l.kenh,l.sp,l.th,l.dx,l.tg].join(' ').toLowerCase().includes(q)))}
 const evkOf=id=>EVK.filter(e=>String(e.ev)===String(id)&&!e.hid);
-function evCust(ev){const q=(f.ecq||'').trim().toLowerCase();const r=[];ev.forEach(l=>{((l.kq||{}).ds||[]).forEach(x=>r.push({l,x}));evkOf(l.id).forEach(x=>r.push({l,x}))});return r.filter(({x})=>(!f.ett||(x.tt||'Quan tâm')===f.ett)&&(!q||[x.ten,x.sdt,x.dc,x.cccd,x.xe,x.qua,x.tvn].join(' ').toLowerCase().includes(q)))}
+function evCust(ev){const q=(f.ecq||'').trim().toLowerCase();const r=[];ev.forEach(l=>{if(l._ro)return;((l.kq||{}).ds||[]).forEach(x=>r.push({l,x}));evkOf(l.id).forEach(x=>r.push({l,x}))});return r.filter(({x})=>(!f.ett||(x.tt||'Quan tâm')===f.ett)&&(!q||[x.ten,x.sdt,x.dc,x.cccd,x.xe,x.qua,x.tvn].join(' ').toLowerCase().includes(q)))}
 const dgP=v=>String(v||'').replace(/\D/g,'');
 /* Danh sách khách của sự kiện: khách trong kết quả + khách TVBH nhập/khách check-in chưa có trong kết quả (không đếm trùng theo SĐT) */
 const evAll=l=>{const ds=(l.kq||{}).ds||[],S=new Set(ds.map(x=>dgP(x.sdt)).filter(Boolean));return [...ds,...evkOf(l.id).filter(x=>!dgP(x.sdt)||!S.has(dgP(x.sdt)))]};
@@ -3169,7 +3172,7 @@ function evDays(l){const t=String(l.tg||'').replace(/\s+/g,' '),y0=ly(l)||SY(),i
  let r=/(\d{1,2})\s*(?:-|–|—|đến)\s*(\d{1,2})\s*\/\s*(\d{1,2})(?:\s*\/\s*(\d{4}))?/.exec(t);if(r){const y=+r[4]||y0,a=iso(y,+r[3],+r[1]),b=iso(y,+r[3],+r[2]);if(a&&b&&a<=b)return {s:a,e:b}}
  r=/(?:^|[^\d])(\d{1,2})\s*\/\s*(\d{1,2})(?:\s*\/\s*(\d{4}))?(?!\d)/.exec(t);if(r){const y=+r[3]||y0,a=iso(y,+r[2],+r[1]);if(a)return {s:a,e:a}}
  return null}
-const evBr=t=>plOK(t)&&(t==='THACO AUTO'||brand==='Tất cả thương hiệu'||(brand==='Tất cả xe du lịch'&&CARB.slice(0,5).includes(t))||(brand==='Tất cả xe thương mại'&&t==='Xe Tải Bus')||(brand==='Tất cả DVPT'&&(t==='DVPT DL'||t==='DVPT Tải Bus'))||tbOf(brand)===t);
+const evSee=t=>me.r==='marketing'||plOK(t),evBr=t=>evSee(t)&&(t==='THACO AUTO'||brand==='Tất cả thương hiệu'||(brand==='Tất cả xe du lịch'&&CARB.slice(0,5).includes(t))||(brand==='Tất cả xe thương mại'&&t==='Xe Tải Bus')||(brand==='Tất cả DVPT'&&(t==='DVPT DL'||t==='DVPT Tải Bus'))||tbOf(brand)===t);
 /* ===== Ngày lễ / Tết Việt Nam (âm lịch theo thuật toán Hồ Ngọc Đức, múi giờ +7) — tô nổi bật trên các lịch tháng ===== */
 const LUN=(()=>{const P=Math.PI,I=Math.floor,jd=(d,m,y)=>{const a=I((14-m)/12),yy=y+4800-a,mm=m+12*a-3;let j=d+I((153*mm+2)/5)+365*yy+I(yy/4)-I(yy/100)+I(yy/400)-32045;if(j<2299161)j=d+I((153*mm+2)/5)+365*yy+I(yy/4)-32083;return j},
  nm=k=>{const T=k/1236.85,T2=T*T,T3=T2*T,dr=P/180;let Jd1=2415020.75933+29.53058868*k+0.0001178*T2-0.000000155*T3;Jd1+=0.00033*Math.sin((166.56+132.87*T-0.009173*T2)*dr);const M=359.2242+29.10535608*k-0.0000333*T2-0.00000347*T3,Mpr=306.0253+385.81691806*k+0.0107306*T2+0.00001236*T3,F=21.2964+390.67050646*k-0.0016528*T2-0.00000239*T3;
@@ -3206,7 +3209,7 @@ const holCls=ds=>{const h=holOf(ds);return h?(h.tet?' hol tet':h.off?' hol off':
  holLbl=ds=>{const h=holOf(ds);return h?`<div class="holn" title="${esc(h.n)}${h.off?' — ngày nghỉ lễ hưởng lương':''}">${h.tet?'🧧':h.off?'🇻🇳':'🎉'} ${esc(h.n)}</div>`:''},
  holMonth=(y,m)=>{const L=vnHolidays(y).filter(h=>+h.ds.slice(5,7)===m);return L.length?`<p class="legend" style="margin:8px 0 0"><b>Ngày lễ, Tết tháng ${m}/${y}:</b> ${L.map(h=>`<span class="holtag ${h.tet?'tet':h.off?'off':'mk'}">${+h.ds.slice(8)}/${m} · ${esc(h.n)}</span>`).join(' ')} <span style="margin-left:6px">Đỏ: Tết · Cam: nghỉ lễ hưởng lương · Tím: dịp lễ (không nghỉ, phù hợp hoạt động marketing).</span></p>`:''};
 function evCalV(){const y=SY(),m=f.m||CURM(),ym=y+'-'+pad2(m),td=new Date(Date.now()+7*36e5).toISOString().slice(0,10),nd=new Date(y,m,0).getDate(),
- A=PL.filter(l=>l.hth===TT&&evBr(l.th)&&evMk(l)&&(!f.esr||l.sr===f.esr||l.sr===CTY)&&evSt(l)!=='Hủy').map(l=>({l,sp:evDays(l)})),
+ A=EVA().filter(l=>evBr(l.th)&&evMkV(l)&&(!f.esr||l.sr===f.esr||l.sr===CTY)&&evSt(l)!=='Hủy').map(l=>({l,sp:evDays(l)})),
  onD=T=>A.filter(x=>x.sp&&x.sp.s<=T&&T<=x.sp.e).map(x=>x.l),inR=(a,b)=>A.filter(x=>x.sp&&x.sp.s<=b&&x.sp.e>=a),
  M=inR(ym+'-01',ym+'-'+pad2(nd)),nod=A.filter(x=>!x.sp&&ly(x.l)===y&&x.l.m===m),d7=new Date(Date.now()+7*36e5+6*864e5).toISOString().slice(0,10),
  off=(new Date(y,m-1,1).getDay()+6)%7,cells=[];for(let i=0;i<off;i++)cells.push('<div></div>');
@@ -3226,7 +3229,7 @@ function evCalV(){const y=SY(),m=f.m||CURM(),ym=y+'-'+pad2(m),td=new Date(Date.n
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-evmcg]');if(c&&me){const ids=c.dataset.evmcg.split(',').map(Number),l=PL.find(x=>x.id===ids[0]);if(l){f.et='Sự kiện';f.m=l.m;f.egp=1;(f.egx||(f.egx={}))[evGK(l)]=1;render()}return}const g=e.target.closest&&e.target.closest('[data-evcal]');if(g&&me){f.evd=g.dataset.evcal;f.et='Theo ngày';render()}});
 function evDayV(){const td=new Date(Date.now()+7*36e5).toISOString().slice(0,10),D=f.evd||td,dd=new Date(D+'T00:00:00Z'),sh=n=>new Date(dd.getTime()+n*864e5).toISOString().slice(0,10),
  WD=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'],WS=['CN','T2','T3','T4','T5','T6','T7'],
- A=PL.filter(l=>l.hth===TT&&evBr(l.th)&&evMk(l)&&(!f.esr||l.sr===f.esr||l.sr===CTY)).map(l=>({l,sp:evDays(l)})),
+ A=EVA().filter(l=>evBr(l.th)&&evMkV(l)&&(!f.esr||l.sr===f.esr||l.sr===CTY)).map(l=>({l,sp:evDays(l)})),
  on=x=>x.sp&&x.sp.s<=D&&D<=x.sp.e,L=A.filter(on).map(x=>x.l).sort((a,b)=>String(a.sr).localeCompare(String(b.sr))||String(a.kenh||'').localeCompare(String(b.kenh||''))),
  cnt=T=>A.filter(x=>x.sp&&x.sp.s<=T&&T<=x.sp.e&&evSt(x.l)!=='Hủy').length,
  wd0=(dd.getUTCDay()+6)%7,week=Array.from({length:7},(_,i)=>sh(i-wd0)),rel=D===td?'Hôm nay':D===new Date(Date.now()+7*36e5+864e5).toISOString().slice(0,10)?'Ngày mai':'',
@@ -3242,7 +3245,7 @@ function evDayV(){const td=new Date(Date.now()+7*36e5).toISOString().slice(0,10)
  <p class="legend" style="margin-top:6px">Ngày lấy từ cột “Thời gian” của sự kiện (VD 26/12/2026, 19/12, 25-26/07, 12/12 – 13/12/2026). Sự kiện nhiều ngày hiện ở tất cả các ngày diễn ra.</p>`}
 document.addEventListener('click',e=>{const g=e.target.closest&&e.target.closest('[data-evday]');if(g&&me){f.evd=g.dataset.evday;render()}});
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='evdd'&&e.target.value){f.evd=e.target.value;render()}});
-const evActs=l=>`<td class="stk">${`<span style="display:inline-flex;gap:6px;align-items:center"><button class="btn sm pri" data-evk="${l.id}">Nhập kết quả</button>${actMenu(`<button class="btn sm" data-eve="${l.id}">Sửa sự kiện</button><button class="btn sm" data-ci="${l.id}" title="Mã QR để khách tự check-in, đối chiếu khách mời">QR check-in</button><button class="btn sm" data-evcp="${l.id}" title="Kế hoạch chi phí theo hạng mục và khoản chi thực tế">Kế hoạch &amp; chi phí</button><button class="btn sm" data-evcpp="${l.id}"${(l.cpk||[]).length||evLinks(l).length?'':' disabled title="Chưa có kế hoạch chi phí hoặc khoản chi nào"'}>In bảng kê chi phí</button><button class="btn sm" data-evp="${l.id}"${((l.kq&&l.kq.ds)||[]).length?'':' disabled title="Chưa có khách trong phần Kết quả"'}>In bảng kê khách hàng</button>${`<button class="btn sm" data-evmg="${l.id}" title="Gộp với sự kiện của showroom/thương hiệu khác thành 1 sự kiện chung">${l.gk?'Sửa nhóm sự kiện chung':'Gộp với sự kiện khác…'}</button>`}${l.gk?`<button class="btn sm" data-evug="${l.id}">Tách khỏi sự kiện chung</button>`:''}`)}</span>`}</td>`;
+const evActs=l=>!evRW(l)?`<td class="stk"><button class="btn sm" data-evro="${l.id}" title="Sự kiện của Marketing khác – chỉ xem">👁 Xem</button></td>`:`<td class="stk">${`<span style="display:inline-flex;gap:6px;align-items:center"><button class="btn sm pri" data-evk="${l.id}">Nhập kết quả</button>${actMenu(`<button class="btn sm" data-eve="${l.id}">Sửa sự kiện</button><button class="btn sm" data-ci="${l.id}" title="Mã QR để khách tự check-in, đối chiếu khách mời">QR check-in</button><button class="btn sm" data-evcp="${l.id}" title="Kế hoạch chi phí theo hạng mục và khoản chi thực tế">Kế hoạch &amp; chi phí</button><button class="btn sm" data-evcpp="${l.id}"${(l.cpk||[]).length||evLinks(l).length?'':' disabled title="Chưa có kế hoạch chi phí hoặc khoản chi nào"'}>In bảng kê chi phí</button><button class="btn sm" data-evp="${l.id}"${((l.kq&&l.kq.ds)||[]).length?'':' disabled title="Chưa có khách trong phần Kết quả"'}>In bảng kê khách hàng</button>${`<button class="btn sm" data-evmg="${l.id}" title="Gộp với sự kiện của showroom/thương hiệu khác thành 1 sự kiện chung">${l.gk?'Sửa nhóm sự kiện chung':'Gộp với sự kiện khác…'}</button>`}${l.gk?`<button class="btn sm" data-evug="${l.id}">Tách khỏi sự kiện chung</button>`:''}`)}</span>`}</td>`;
 /* Gộp hiển thị: các dòng kế hoạch cùng sự kiện (thương hiệu, tháng, loại, nội dung) ở nhiều showroom -> 1 dòng "Cả công ty", bấm ▸ để xem từng showroom.
    Dữ liệu, tờ trình, phân bổ chi phí vẫn theo từng dòng showroom. */
 const evGK=l=>l.gk?'g|'+l.gk:[ly(l),l.m,l.kenh||'Sự kiện',String(l.sp||'').trim().toLowerCase()].join('|');
@@ -3285,7 +3288,7 @@ function eventsV(){
 /* Gộp thủ công: các dòng kế hoạch cùng mã nhóm gk hiện thành 1 sự kiện chung (gn = tên chung). Dữ liệu từng dòng giữ nguyên. */
 /* Kéo thả để gộp sự kiện: thả dòng A vào dòng B -> A, B (và cả nhóm của chúng) thành 1 sự kiện chung */
 function evMembers(l){const k=evGK(l);return PL.filter(x=>x.hth===TT&&evGK(x)===k)}
-function evMerge(a,b){const la=PL.find(x=>x.id===a),lb=PL.find(x=>x.id===b);if(!la||!lb||a===b)return;
+function evMerge(a,b){const la=PL.find(x=>x.id===a),lb=PL.find(x=>x.id===b);if(!la||!lb||a===b)return;if(!evRW(la)||!evRW(lb))return toast('Chỉ gộp được các sự kiện thuộc thương hiệu bạn phụ trách.');
   if(evGK(la)===evGK(lb))return toast('Hai sự kiện này đã nằm chung một nhóm.');
   const M=[...new Map([...evMembers(lb),...evMembers(la)].map(x=>[x.id,x])).values()],gk=lb.gk||la.gk||('m'+lb.id),gn=(M.find(x=>x.gn)||{}).gn||lb.sp||'',
     ds=M.map(x=>'• '+(x.kenh||'Sự kiện')+' – '+(x.sp||'')+' · '+(x.hieu||x.th)+' · '+srN(x.sr)).join('\n');
@@ -3296,6 +3299,9 @@ function evMerge(a,b){const la=PL.find(x=>x.id===a),lb=PL.find(x=>x.id===b);if(!
  document.addEventListener('dragend',()=>{evD=null;document.querySelectorAll('.evdrag,.evdrop').forEach(x=>x.classList.remove('evdrag','evdrop'))});
  document.addEventListener('dragover',e=>{if(evD==null)return;const tr=e.target.closest&&e.target.closest('tr[data-evdrop]');document.querySelectorAll('tr.evdrop').forEach(x=>x!==tr&&x.classList.remove('evdrop'));if(!tr||+tr.dataset.evdrop===evD)return;e.preventDefault();e.dataTransfer.dropEffect='move';tr.classList.add('evdrop')});
  document.addEventListener('drop',e=>{if(evD==null)return;const tr=e.target.closest&&e.target.closest('tr[data-evdrop]');if(!tr)return;e.preventDefault();const a=evD,b=+tr.dataset.evdrop;evD=null;document.querySelectorAll('.evdrag,.evdrop').forEach(x=>x.classList.remove('evdrag','evdrop'));evMerge(a,b)});}
+function evRoDlg(id){const l=evById(id);if(!l)return;const d=$('#dlg2');d.style.width='min(560px,94vw)';const own=PL.find(x=>x.id===l.id),by=own&&own.by?((USERS.find(u=>u.u===own.by)||{}).n||own.by):'';
+  const r=(k,v)=>v?`<tr><td style="color:var(--mut);width:34%">${k}</td><td>${esc(String(v))}</td></tr>`:'';
+  d.innerHTML=`<h3 style="margin:0 0 2px">👁 ${esc(l.kenh||'Sự kiện')}</h3><p class="legend" style="margin:0 0 8px">Sự kiện do Marketing phụ trách thương hiệu/showroom khác lập – bạn chỉ xem được để phối hợp, hỗ trợ. Muốn sửa, nhập kết quả hay chi phí, liên hệ người phụ trách.</p><div class="wrap"><table>${r('Nội dung',l.sp)}${r('Thương hiệu',l.hieu||l.th)}${r('Showroom',srN(l.sr))}${r('Dòng xe',l.dx)}${r('Thời gian',(l.tg||'')+' (tháng '+l.m+'/'+ly(l)+')')}${r('Người lập',by)}</table></div><div class="bar" style="margin:12px 0 0;justify-content:flex-end"><button class="btn" id="ro_c">Đóng</button></div>`;$('#ro_c').onclick=()=>d.close();d.showModal()}
 function evMgDlg(id){const d=$('#dlg2'),l=PL.find(x=>x.id===id);if(!l)return;d.style.width='min(860px,96vw)';
   const gk=l.gk||('m'+l.id),cur=PL.filter(x=>x.gk&&x.gk===l.gk),C=PL.filter(x=>x.hth===TT&&plOK(x.th)&&ly(x)===ly(l)&&Math.abs(+x.m-+l.m)<=1).sort((a,b)=>(a.id===l.id?-1:b.id===l.id?1:0)||(+a.m-+b.m)||srN(a.sr).localeCompare(srN(b.sr),'vi')),on=new Set([l.id,...cur.map(x=>x.id)]);
   d.innerHTML=`<h3 style="margin:0 0 2px">⧉ Gộp thành sự kiện chung</h3><p class="legend" style="margin:0 0 8px">Tick các sự kiện tổ chức chung với <b>${esc(evNm(l))}</b> · ${esc(l.hieu||l.th)} · ${esc(srN(l.sr))}. Danh sách sự kiện sẽ hiện 1 dòng chung; kế hoạch, tờ trình, kết quả và phân bổ chi phí vẫn giữ theo từng showroom - thương hiệu.</p>
@@ -3657,7 +3663,7 @@ addEventListener('click',e=>{
   if(b.dataset.act==='rpp')return rpPrint();
   if(b.dataset.act==='rclr'){['rp','qq','d1','d2','rq','rhm','rhs','rhmo','rth','rtho','rlo','rlos','rloo'].forEach(k=>delete f[k]);return render()}if(b.dataset.act==='rloclr'){f.rlos=[];return render()}
   if(b.dataset.act==='ev')return plForm(0,{hth:TT,dvt:'KH'});
-  if(b.dataset.evk)return evKq(+b.dataset.evk);
+  if(b.dataset.evro)return evRoDlg(b.dataset.evro);if(b.dataset.evk){const l=evById(b.dataset.evk);if(l&&!evRW(l))return evRoDlg(l.id);return evKq(+b.dataset.evk)}
   if(b.dataset.ci)return ciDlg(+b.dataset.ci);
   if(b.dataset.evcp)return evCpDlg(+b.dataset.evcp);
   if(b.dataset.evcpp)return evCpPrint(+b.dataset.evcpp);
@@ -3688,7 +3694,7 @@ addEventListener('click',e=>{
   if(b.dataset.act==='lk-add')return lkForm(b.dataset.lk);
   if(b.dataset.la)return lkAct(b.dataset.lk,b.dataset.la,+b.dataset.li);
   if(b.dataset.evkd)return evkDlg(b.dataset.evkd);
-  if(b.dataset.eve)return plForm(+b.dataset.eve);
+  if(b.dataset.eve){const l=evById(b.dataset.eve);if(l&&!evRW(l))return evRoDlg(l.id);return plForm(+b.dataset.eve)};
   if(b.dataset.evnb)return evNbDlg(+b.dataset.evnb);
   if(b.dataset.evmg)return evMgDlg(+b.dataset.evmg);
   if(b.dataset.evug)return evUgOne(+b.dataset.evug);
