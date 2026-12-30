@@ -515,7 +515,7 @@ async function tvdgForm(){const d=$('#dlg2');d.style.width='min(1400px,97vw)';co
      return E.length?E:null};
   const calc=()=>{const a=new Date(TVDG.f+'T00:00:00').getTime(),b=new Date(TVDG.t+'T23:59:59').getTime(),P={};
     LD.forEach(l=>{if(!l.tv||ldPre(l))return;const ts=pt(l.pbl)||pt(l.t);if(ts==null||ts<a||ts>b)return;const t=tvOf(l.tv);if(!t)return;
-      if(TVDG.sr&&srO(l)!==TVDG.sr)return;if(TVDG.th&&l.th!==TVDG.th)return;if(TVDG.ph&&t.ph!==TVDG.ph)return;
+      if(TVDG.sr&&srO(l)!==TVDG.sr)return;if((TVDG.ths||[]).length&&!TVDG.ths.includes(l.th))return;if(TVDG.ph&&t.ph!==TVDG.ph)return;
       const o=P[l.tv]=P[l.tv]||{u:l.tv,n:t.n,sr:t.sr,ph:t.ph||'',ch:0,lh:0,sp:[],h1:0,ton:0,q:0,g:0,hd:0,fail:0,clh:0,pl:0,mvo:0,dd:[]};{const er=ddErr(l,t);if(er)o.dd.push({l,er})}
       o.ch++;const c=pt(l.lh1);if(c!=null&&c>=ts&&ts>=LH1_ST){o.sp.push((c-ts)/6e4);if(c-ts<=36e5)o.h1++}
       if(l.tt==='Đã liên hệ'||l.lh1||l.pl)o.lh++;else o.ton++;
@@ -535,7 +535,7 @@ async function tvdgForm(){const d=$('#dlg2');d.style.width='min(1400px,97vw)';co
     <div class="bar dgt"><span class="seg">${['Ngày','Tuần','Tháng','Tùy chọn'].map(k=>`<button class="btn${TVDG.ky===k?' pri':''}" data-dgk="${k}">${k}</button>`).join('')}</span>
     ${TVDG.ky==='Tùy chọn'?`<label style="margin:0">Từ <input type="date" id="dg_f" value="${TVDG.f}"></label><label style="margin:0">đến <input type="date" id="dg_t" value="${TVDG.t}"></label>`:`<button class="btn" id="dg_pv" title="Kỳ trước">‹</button><input type="${TVDG.ky==='Tháng'?'month':'date'}" id="dg_a" value="${TVDG.ky==='Tháng'?TVDG.a.slice(0,7):TVDG.a}" style="width:150px"><button class="btn" id="dg_nx" title="Kỳ sau">›</button><b style="margin:0 6px">${lbK}</b>`}
     <select id="dg_sr"><option value="">Tất cả showroom</option>${srs.map(x=>`<option${TVDG.sr===x?' selected':''}>${esc(x)}</option>`).join('')}</select>
-    <select id="dg_th"><option value="">Tất cả thương hiệu</option>${ths.map(x=>`<option${TVDG.th===x?' selected':''}>${esc(x)}</option>`).join('')}</select>
+    ${(()=>{const A=TVDG.ths||[];return `<details class="ms" id="dg_thd"${TVDG.tho?' open':''}><summary>${A.length?esc(A.length>2?A.slice(0,2).join(', ')+' +'+(A.length-2):A.join(', ')):'Tất cả thương hiệu'}</summary><div class="pn">${ths.map(b=>`<label><input type="checkbox" data-dgth="${esc(b)}"${A.includes(b)?' checked':''}> ${esc(b)}</label>`).join('')}${A.length?'<button class="btn" id="dg_thc" style="margin-top:6px;width:100%">Bỏ chọn tất cả</button>':''}</div></details>`})()}
     <select id="dg_ph"><option value="">Tất cả phòng</option>${phs.map(x=>`<option${TVDG.ph===x?' selected':''}>${esc(x)}</option>`).join('')}</select>
     <span class="sp"></span><button class="btn" id="dg_xl">Xuất Excel</button></div>
     <style>.dgg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin:8px 0}.dgb{margin:0;padding:8px 10px}.dgh{font-weight:700;margin-bottom:4px;font-size:13.5px}
@@ -558,7 +558,9 @@ async function tvdgForm(){const d=$('#dlg2');d.style.width='min(1400px,97vw)';co
     d.querySelectorAll('[data-dgk]').forEach(b=>b.onclick=()=>{TVDG.ky=b.dataset.dgk;rl()});
     if($('#dg_f')){$('#dg_f').onchange=e=>{TVDG.f=e.target.value||TVDG.f;rl()};$('#dg_t').onchange=e=>{TVDG.t=e.target.value||TVDG.t;rl()}}
     if($('#dg_a')){$('#dg_a').onchange=e=>{const v=e.target.value;if(v){TVDG.a=v.length===7?v+'-01':v;rl()}};$('#dg_pv').onclick=()=>{mvA(-1);rl()};$('#dg_nx').onclick=()=>{mvA(1);rl()}}
-    $('#dg_sr').onchange=e=>{TVDG.sr=e.target.value;TVDG.ph='';draw()};$('#dg_th').onchange=e=>{TVDG.th=e.target.value;draw()};$('#dg_ph').onchange=e=>{TVDG.ph=e.target.value;draw()};
+    $('#dg_sr').onchange=e=>{TVDG.sr=e.target.value;TVDG.ph='';draw()};d.querySelectorAll('[data-dgth]').forEach(c=>c.onchange=()=>{const S=new Set(TVDG.ths||[]);c.checked?S.add(c.dataset.dgth):S.delete(c.dataset.dgth);TVDG.ths=[...S];TVDG.tho=1;draw()});
+    if($('#dg_thc'))$('#dg_thc').onclick=()=>{TVDG.ths=[];TVDG.tho=1;draw()};
+    {const dt=$('#dg_thd');dt.ontoggle=()=>{TVDG.tho=dt.open};d.onclick=e=>{if(dt.open&&!dt.contains(e.target)){dt.open=false;TVDG.tho=0}}}$('#dg_ph').onchange=e=>{TVDG.ph=e.target.value;draw()};
     d.querySelectorAll('[data-dgdd]').forEach(x=>x.onclick=e=>{e.preventDefault();const o=A.find(y=>y.u===x.dataset.dgdd);if(o)tvdgDd(o,draw)});
     d.querySelectorAll('[data-dgs]').forEach(h=>h.onclick=()=>{const k=h.dataset.dgs;if(TVDG.sk===k)TVDG.sd=-TVDG.sd;else{TVDG.sk=k;TVDG.sd=['n','sr','md','tb'].includes(k)?1:-1}draw()});
     $('#dg_xl').onclick=()=>saveFile('Danh-gia-TVBH-'+TVDG.f+'_'+TVDG.t+'.csv',csvT([H.map(x=>x[1]).map(x=>x==='Phản hồi trung bình'?'Phản hồi trung bình (phút)':x),...L.map(o=>[o.n,o.ph||o.sr,o.ch,o.lh,o.ton,o.tb==null?'':Math.round(o.tb),o.p1??'',o.mvo,o.q,o.g,o.hd,o.clh,o.fail,o.cv??'',o.fr??''])]))};
