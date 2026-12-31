@@ -95,7 +95,7 @@ table,td,th{-webkit-user-select:text;user-select:text}@media(max-width:760px){#d
 .gxcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.gxh{font-weight:700;text-align:center;color:var(--mut);font-size:12px;padding:4px}.gxd{background:var(--card);border:1px solid var(--line);border-radius:8px;min-height:96px;padding:4px;cursor:pointer;display:flex;flex-direction:column;gap:3px}.gxd:hover{border-color:var(--brand)}.gxd.td{box-shadow:inset 0 0 0 2px var(--brand)}
 .evcal{display:flex;flex-direction:column;gap:4px}.evch{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .ecw{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:4px;row-gap:3px}
-.evbg{min-height:92px;padding:0}.evcal{user-select:none;-webkit-user-select:none}.evbg.evsel{background:#dbeafe!important;border-color:#3b82f6!important;box-shadow:inset 0 0 0 1px #3b82f6}.evbg.sun:not(.hol){background:#eef6ff;border-color:#93c5fd}
+.evbg{min-height:92px;padding:0}.evcal{user-select:none;-webkit-user-select:none}.evbg.evsel{background:#dbeafe!important;border-color:#3b82f6!important;box-shadow:inset 0 0 0 1px #3b82f6}.evbg.evsel0{box-shadow:inset 0 0 0 2px #1d4ed8!important}.evcal.evpick,.evcal.evpick *{cursor:crosshair!important}.evcal.evpick .evbar,.evcal.evpick .evln{opacity:.55}.evbg.sun:not(.hol){background:#eef6ff;border-color:#93c5fd}
 .evhd,.evdy{z-index:1;min-width:0;cursor:pointer;padding:0 6px}.evhd{padding-top:4px}.evdy{padding-bottom:6px;display:flex;flex-direction:column;gap:2px}
 .evhn{display:flex;justify-content:space-between;align-items:baseline;gap:4px}.evtot{font-size:10.5px;color:var(--mut);white-space:nowrap}
 .evhd.hol .gxn{color:#b91c1c}.evhd.hol.mk .gxn{color:#6d28d9}.evhd.sun:not(.hol) .gxn{color:#1d4ed8}.evhd.hol.off .holn{color:#c2410c}.evhd.hol.mk .holn{color:#6d28d9}
@@ -3374,7 +3374,7 @@ function evCalV(){const y=SY(),m=f.m||CURM(),ym=y+'-'+pad2(m),td=new Date(Date.n
     const ln=G.slice(0,3).map(g=>{const ct=evCat(g[0]);cats.add(ct);return `<button type="button" class="evln" ${at(g)} title="${esc(ct+': '+nmT(g)+' — '+thT(g)+' · '+srT(g)+(g.length>1?' · '+g.length+' sự kiện':''))}"><i style="background:${evCC(ct)[1]}"></i><span>${g.some(x=>x.nb)?'★ ':''}<b>${esc(thT(g))}</b> ${esc(srT(g))} · ${esc(nmT(g))}${g.length>1?' ('+g.length+')':''}</span></button>`}).join('');
     out.push(`<div class="evdy" data-evcal="${k}" style="grid-column:${c+1};grid-row:${rowC}">${hid[c]?`<div class="evcl" style="color:var(--mut)">+${hid[c]} sự kiện nhiều ngày</div>`:''}${ln}${G.length>3?`<div class="evcl" style="color:var(--mut)">+${G.length-3} khác</div>`:''}${S.length?`<div style="display:flex;gap:3px;flex-wrap:wrap">${ok?`<span class="gxs ok">${ok} có KQ</span>`:''}${S.length-ok&&k<td?`<span class="gxs warn">${S.length-ok} chưa nhập KQ</span>`:''}</div>`:''}</div>`)});
   wk.push(`<div class="ecw" style="grid-template-rows:auto ${nl?`repeat(${nl},21px) `:''}minmax(40px,auto)">${out.join('')}</div>`)}
- return `<div class="bar"><span class="months">${MON(m)}</span>${sel}<span class="sp"></span><button class="btn pri" data-act="ev">+ Tạo sự kiện</button></div>
+ return `<div class="bar"><span class="months">${MON(m)}</span>${sel}<span class="sp"></span><button class="btn" id="evpkb" data-act="evpick" title="Bấm ngày bắt đầu rồi bấm ngày kết thúc trên lịch để tạo sự kiện (dùng được cả trên điện thoại)">📅 Chọn ngày trên lịch</button><button class="btn pri" data-act="ev">+ Tạo sự kiện</button></div>
  <div class="stats">${stat('Sự kiện tháng '+m+(f.esr?'':' (tất cả showroom)'),M.length)}${stat('Hôm nay',onD(td).length)}${stat('7 ngày tới',inR(td,d7).length)}${stat('Chưa có ngày cụ thể',nod.length,'ghi “Tháng…”, “Quý…”')}</div>
  ${nod.length?(()=>{const N=nod.map(x=>x.l),G=f.egp===0?[]:evGroups(N),inG=new Set(G.flat().map(l=>l.id)),
    chip=(g)=>{const l=g[0],ths=[...new Set(g.map(x=>x.hieu||x.th))],srs=[...new Set(g.map(x=>sh(x)))],gn=(g.find(x=>x.gn)||{}).gn,st=g.map(evSt),dn=st.filter(v=>v==='Đã hoàn thành').length;
@@ -3383,22 +3383,44 @@ function evCalV(){const y=SY(),m=f.m||CURM(),ym=y+'-'+pad2(m),td=new Date(Date.n
      all.forEach(g=>{const k=evCat(g[0]);(K[k]=K[k]||[]).push(g)});
      const ks=Object.keys(K).sort((a,b)=>{const ia=OR.indexOf(a),ib=OR.indexOf(b);return (ia<0?99:ia)-(ib<0?99:ib)||K[b].length-K[a].length||a.localeCompare(b,'vi')});
      return ks.map(k=>`<div style="margin:0 0 8px"><div style="font-size:12.5px;font-weight:700;color:#92400e;margin:0 0 4px">${esc(k)} <span style="color:var(--mut);font-weight:400">(${K[k].reduce((s,g)=>s+g.length,0)})</span></div><div style="display:flex;flex-wrap:wrap;gap:8px">${K[k].map(chip).join('')}</div></div>`).join('')})()}</div>`})():''}
- <div id="evdrh" class="legend" style="margin:0 0 6px;min-height:18px">💡 Giữ chuột trái và kéo qua các ngày trên lịch để tạo sự kiện cho khoảng ngày đó (vd kéo từ ngày 5 đến ngày 9 → “5-9/${pad2(m)}/${y}”).</div>
+ <div id="evdrh" class="legend" style="margin:0 0 6px;min-height:18px">${evDrHint()}</div>${EVPK?(setTimeout(evDrPaint,0),''):''}
  <div class="evcal"><div class="evch">${['T2','T3','T4','T5','T6','T7','CN'].map(t=>`<div class="gxh"${t==='CN'?' style="color:#1d4ed8"':''}>${t}</div>`).join('')}</div>${wk.join('')}</div>
  ${cats.size?`<div class="evlg">${[...cats].map(c=>{const cc=evCC(c);return `<span><i style="background:${cc[0]};border-left:3px solid ${cc[1]}"></i>${esc(c)}</span>`}).join('')}</div>`:''}${holMonth(y,m)}
- <p class="legend" style="margin-top:8px">Thanh màu kéo ngang = sự kiện nhiều ngày (sự kiện chung nhiều thương hiệu / showroom cùng thời gian gộp 1 thanh, số trong ngoặc là số sự kiện); dòng chấm màu = sự kiện trong ngày. Màu theo loại sự kiện. Lịch tính cho ${f.esr?esc(f.esr):'tất cả showroom'} (không tính sự kiện đã hủy). Bấm thanh / dòng để mở sự kiện, bấm chỗ trống trong ô để xem danh sách cả ngày; giữ chuột kéo qua nhiều ngày để tạo sự kiện mới.</p>`}
+ <p class="legend" style="margin-top:8px">Thanh màu kéo ngang = sự kiện nhiều ngày (sự kiện chung nhiều thương hiệu / showroom cùng thời gian gộp 1 thanh, số trong ngoặc là số sự kiện); dòng chấm màu = sự kiện trong ngày. Màu theo loại sự kiện. Lịch tính cho ${f.esr?esc(f.esr):'tất cả showroom'} (không tính sự kiện đã hủy). Bấm thanh / dòng để mở sự kiện, bấm chỗ trống trong ô để xem danh sách cả ngày; kéo chuột qua nhiều ngày (hoặc nút “📅 Chọn ngày trên lịch”) để tạo sự kiện mới.</p>`}
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('[data-evmcg]');if(c&&me){const ids=c.dataset.evmcg.split(',').map(Number),l=PL.find(x=>x.id===ids[0]);if(l){f.et='Sự kiện';f.m=l.m;f.egp=1;(f.egx||(f.egx={}))[evGK(l)]=1;render()}return}const bl=e.target.closest&&e.target.closest('[data-evbl]');if(bl&&me){evBarDlg(bl.dataset.evbl.split(','));return}if(e.target.closest&&e.target.closest('[data-eve]'))return;if(EVDRS)return;const g=e.target.closest&&e.target.closest('[data-evcal]');if(g&&me){f.evd=g.dataset.evcal;f.et='Theo ngày';render()}});
-/* Lịch tháng sự kiện: giữ chuột kéo qua nhiều ngày để tạo sự kiện cho khoảng ngày đó */
-let EVDR=null,EVDRS=0;
-const evDrAt=(x,y)=>{for(const c of document.querySelectorAll('.evcal .evbg[data-evcal]')){const r=c.getBoundingClientRect();if(x>=r.left-2&&x<=r.right+2&&y>=r.top&&y<=r.bottom)return c.dataset.evcal}return null},
- evDrRg=()=>EVDR?(EVDR.a<=EVDR.b?[EVDR.a,EVDR.b]:[EVDR.b,EVDR.a]):null,
- evDrPaint=()=>{const R=EVDR&&EVDR.mv?evDrRg():null;document.querySelectorAll('.evcal .evbg[data-evcal]').forEach(x=>x.classList.toggle('evsel',!!R&&x.dataset.evcal>=R[0]&&x.dataset.evcal<=R[1]));
-   const h=document.getElementById('evdrh');if(h)h.innerHTML=R?`📅 Đang chọn <b>${evRg(R[0],R[1],true)}</b> (${Math.round((Date.parse(R[1])-Date.parse(R[0]))/864e5)+1} ngày) – thả chuột để tạo sự kiện`:`💡 Giữ chuột trái và kéo qua các ngày trên lịch để tạo sự kiện cho khoảng ngày đó (vd kéo từ ngày 5 đến ngày 9 → “5-9/${pad2(f.m||CURM())}/${SY()}”).`};
-document.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0||!me)return;const c=e.target.closest&&e.target.closest('.evcal [data-evcal]');if(!c||e.target.closest('[data-eve],[data-evbl]'))return;EVDR={a:c.dataset.evcal,b:c.dataset.evcal,x:e.clientX,y:e.clientY,mv:false}});
-document.addEventListener('pointermove',e=>{if(!EVDR)return;if(!(e.buttons&1)){EVDR=null;evDrPaint();return}if(!EVDR.mv&&Math.hypot(e.clientX-EVDR.x,e.clientY-EVDR.y)<8)return;const k=evDrAt(e.clientX,e.clientY);EVDR.mv=true;if(k&&k!==EVDR.b)EVDR.b=k;evDrPaint();e.preventDefault()});
-document.addEventListener('pointerup',()=>{if(!EVDR)return;const mv=EVDR.mv,R=evDrRg();EVDR=null;evDrPaint();if(!mv)return;EVDRS=1;setTimeout(()=>{EVDRS=0},350);
-  if(R[0]===R[1])return;plForm(0,{hth:TT,dvt:'KH',m:+R[0].slice(5,7),tg:evRg(R[0],R[1],true)})});
-document.addEventListener('pointercancel',()=>{if(EVDR){EVDR=null;evDrPaint()}});
+/* Lịch tháng sự kiện: chọn khoảng ngày để tạo sự kiện
+   - Kéo chuột: giữ chuột trái ở ngày bắt đầu (bấm được cả lên thanh sự kiện), kéo đến ngày kết thúc rồi thả
+   - Bấm 2 lần: nút “📅 Chọn ngày trên lịch” → bấm ngày bắt đầu → bấm ngày kết thúc (dùng được cả trên điện thoại) */
+let EVDR=null,EVDRS=0,EVPK=null;
+const evDrAt=(x,y)=>{for(const c of document.querySelectorAll('.evcal .evbg[data-evcal]')){const r=c.getBoundingClientRect();if(x>=r.left-2&&x<=r.right+2&&y>=r.top-1&&y<=r.bottom+1)return c.dataset.evcal}return null},
+ evSort2=(a,b)=>a<=b?[a,b]:[b,a],
+ evDrRg=()=>EVDR&&EVDR.mv?evSort2(EVDR.a,EVDR.b):EVPK&&EVPK.a?evSort2(EVPK.a,EVPK.h||EVPK.a):null,
+ evDrTip=(x,y)=>{let t=document.getElementById('evdrtip');const R=evDrRg();if(!R||x==null){if(t)t.remove();return}
+   if(!t){t=document.createElement('div');t.id='evdrtip';t.style.cssText='position:fixed;z-index:9999;pointer-events:none;background:#1e3a8a;color:#fff;font-size:12.5px;font-weight:600;padding:4px 9px;border-radius:7px;box-shadow:0 4px 12px rgba(0,0,0,.25);white-space:nowrap';document.body.appendChild(t)}
+   t.textContent=evRg(R[0],R[1],true)+' · '+(Math.round((Date.parse(R[1])-Date.parse(R[0]))/864e5)+1)+' ngày';t.style.left=Math.min(x+14,innerWidth-t.offsetWidth-8)+'px';t.style.top=(y+16)+'px'},
+ evDrHint=()=>{const m=f.m||CURM(),y=SY();return `💡 Tạo sự kiện nhiều ngày: <b>kéo chuột</b> từ ngày bắt đầu đến ngày kết thúc (bấm giữ được cả lên thanh sự kiện), hoặc bấm <b>📅 Chọn ngày trên lịch</b> rồi bấm ngày bắt đầu, ngày kết thúc. Thời gian ghi theo dạng “5-9/${pad2(m)}/${y}”.`},
+ evDrPaint=()=>{const R=evDrRg(),cal=document.querySelector('.evcal');document.querySelectorAll('.evcal .evbg[data-evcal]').forEach(x=>{const k=x.dataset.evcal;x.classList.toggle('evsel',!!R&&k>=R[0]&&k<=R[1]);x.classList.toggle('evsel0',!!EVPK&&EVPK.a===k)});
+   if(cal)cal.classList.toggle('evpick',!!EVPK||!!(EVDR&&EVDR.mv));const pb=document.getElementById('evpkb');if(pb)pb.classList.toggle('pri',!!EVPK);
+   const h=document.getElementById('evdrh');if(!h)return;
+   h.innerHTML=EVPK?(EVPK.a?`📅 Ngày bắt đầu <b>${evRg(EVPK.a,EVPK.a,true)}</b> – bấm <b>ngày kết thúc</b> (bấm lại chính ngày đó nếu sự kiện 1 ngày)${R?` · đang chọn <b>${evRg(R[0],R[1],true)}</b>`:''} · <a href="#" data-evpkx>Hủy</a>`:`📅 Bấm vào <b>ngày bắt đầu</b> trên lịch · <a href="#" data-evpkx>Hủy</a>`)
+     :R?`📅 Đang chọn <b>${evRg(R[0],R[1],true)}</b> (${Math.round((Date.parse(R[1])-Date.parse(R[0]))/864e5)+1} ngày) – thả chuột để tạo sự kiện`:evDrHint()},
+ evDrNew=R=>plForm(0,{hth:TT,dvt:'KH',m:+R[0].slice(5,7),tg:evRg(R[0],R[1],true)}),
+ evPick=on=>{EVPK=on?{a:null,h:null}:null;evDrTip(null);evDrPaint()};
+document.addEventListener('pointerdown',e=>{if(EVPK||e.pointerType!=='mouse'||e.button!==0||!me)return;if(!(e.target.closest&&e.target.closest('.evcal .ecw')))return;const k=evDrAt(e.clientX,e.clientY);if(!k)return;EVDR={a:k,b:k,mv:false}});
+document.addEventListener('pointermove',e=>{
+  if(EVPK&&EVPK.a){const k=evDrAt(e.clientX,e.clientY);if(k&&k!==EVPK.h){EVPK.h=k;evDrPaint()}evDrTip(e.clientX,e.clientY);return}
+  if(!EVDR)return;if(!(e.buttons&1)){EVDR=null;evDrTip(null);evDrPaint();return}const k=evDrAt(e.clientX,e.clientY);
+  if(!EVDR.mv){if(!k||k===EVDR.a)return;EVDR.mv=true}if(k)EVDR.b=k;evDrPaint();evDrTip(e.clientX,e.clientY);e.preventDefault()});
+document.addEventListener('pointerup',()=>{if(!EVDR)return;const mv=EVDR.mv,R=evDrRg();EVDR=null;evDrTip(null);evDrPaint();if(!mv||!R)return;EVDRS=1;setTimeout(()=>{EVDRS=0},400);evDrNew(R)});
+document.addEventListener('pointercancel',()=>{if(EVDR){EVDR=null;evDrTip(null);evDrPaint()}});
+/* bắt cú bấm trên lịch trước các xử lý khác: sau khi kéo (không mở thanh / ngày), hoặc khi đang chọn ngày bằng 2 lần bấm */
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-evpkx]');if(x){e.preventDefault();e.stopPropagation();return evPick(false)}
+  if(!(e.target.closest&&e.target.closest('.evcal')))return;
+  if(EVDRS){EVDRS=0;e.preventDefault();e.stopPropagation();return}
+  if(!EVPK)return;e.preventDefault();e.stopPropagation();const k=evDrAt(e.clientX,e.clientY);if(!k)return;
+  if(!EVPK.a){EVPK.a=k;EVPK.h=k;evDrPaint();evDrTip(e.clientX,e.clientY);return}
+  const R=evSort2(EVPK.a,k);evPick(false);evDrNew(R)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(EVPK||EVDR)){EVDR=null;evPick(false)}});
 function evDayV(){const td=new Date(Date.now()+7*36e5).toISOString().slice(0,10),D=f.evd||td,dd=new Date(D+'T00:00:00Z'),sh=n=>new Date(dd.getTime()+n*864e5).toISOString().slice(0,10),
  WD=['Chủ nhật','Thứ hai','Thứ ba','Thứ tư','Thứ năm','Thứ sáu','Thứ bảy'],WS=['CN','T2','T3','T4','T5','T6','T7'],
  A=EVA().filter(l=>evBr(l.th)&&evMkV(l)&&(!f.esr||l.sr===f.esr||l.sr===CTY)).map(l=>({l,sp:evDays(l)})),
@@ -3835,6 +3857,7 @@ addEventListener('click',e=>{
   if(b.dataset.act==='rpx')return rpExport(b.dataset.v);
   if(b.dataset.act==='rpp')return rpPrint();
   if(b.dataset.act==='rclr'){['rp','qq','d1','d2','rq','rhm','rhs','rhmo','rth','rtho','rlo','rlos','rloo'].forEach(k=>delete f[k]);return render()}if(b.dataset.act==='rloclr'){f.rlos=[];return render()}
+  if(b.dataset.act==='evpick')return evPick(!EVPK);
   if(b.dataset.act==='ev')return plForm(0,{hth:TT,dvt:'KH'});
   if(b.dataset.evro)return evRoDlg(b.dataset.evro);if(b.dataset.evk){const l=evById(b.dataset.evk);if(l&&!evRW(l))return evRoDlg(l.id);return evKq(+b.dataset.evk)}
   if(b.dataset.ci)return ciDlg(+b.dataset.ci);
