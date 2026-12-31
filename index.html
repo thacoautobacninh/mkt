@@ -1208,7 +1208,7 @@ function csCust(){return customers.filter(c=>(me.r==='marketing'?(brand==='Tất
 const QEND=[[1,3],[4,6],[7,9],[10,12]],QRM={I:1,II:2,III:3,IV:4},lastD=(y,m)=>new Date(y,m,0).getDate();
 function evSpan(l){const t=String(l.tg||''),dy=+(String(l.tg||'').match(/(20\d\d)/)||[])[1]||2026,
   r=/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?\s*(?:-|–|—|đến|->)\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/i.exec(t);
-  if(r){const ey=+r[6],sy=r[3]?+r[3]:ey;return {s:sy+'-'+pad2(+r[2])+'-'+pad2(+r[1]),e:ey+'-'+pad2(+r[5])+'-'+pad2(+r[4]),k:'r'}}
+  if(r){const ey=+r[6],sy=r[3]?+r[3]:(+r[2]>+r[5]?ey-1:ey);return {s:sy+'-'+pad2(+r[2])+'-'+pad2(+r[1]),e:ey+'-'+pad2(+r[5])+'-'+pad2(+r[4]),k:'r'}}
   const q=/(?:qu[ýy]|\bq)\s*(iv|iii|ii|i|[1-4])\b/i.exec(t);
   if(q){const n=QRM[q[1].toUpperCase()]||+q[1],[a,b]=QEND[n-1];return {s:dy+'-'+pad2(a)+'-01',e:dy+'-'+pad2(b)+'-'+pad2(lastD(dy,b)),k:'q',q:n}}
   return null}
@@ -3119,7 +3119,7 @@ function plPaste(){const d=$('#dlg2');d.style.width='min(680px,94vw)';d.innerHTM
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset.pmt){delete f.pcm;/* mặc định không tích sẵn (= cả năm); tích tháng nào thì lọc tháng đó, bỏ hết = cả năm */const cur=new Set(Array.isArray(f.pms)&&f.pms.length?f.pms:[]),m=+el.dataset.pmt;el.checked?cur.add(m):cur.delete(m);f.pms=cur.size?[...cur]:undefined;return render()}if(el.dataset.pls!==undefined||el.id==='pls_all'){const cs=[...document.querySelectorAll('[data-pls]')].filter(c=>c.closest('tr').style.display!=='none');if(el.id==='pls_all')cs.forEach(c=>{c.checked=el.checked;el.checked?PLSEL.add(+c.dataset.pls):PLSEL.delete(+c.dataset.pls)});else el.checked?PLSEL.add(+el.dataset.pls):PLSEL.delete(+el.dataset.pls);const n=cs.filter(c=>c.checked).length,bt=$('#pls_del');if(bt){bt.style.display=n?'':'none';bt.textContent='Xóa '+n+' dòng đã chọn'}return}if(el.dataset.fr){const k=el.dataset.fr;frSet(k,el.type==='checkbox'?el.checked:k==='delay'?Math.max(1,num(el.value)||2):el.value.trim());return render()}if(el.dataset.sf){f[el.dataset.sf]=el.value;return render()}if(el.id==='ksel'){f.ks=el.value;return render()}if(el.id==='ttd'){f.nl=el.value||undefined;return render()}if(el.dataset.kp){const [m,sr,b,k]=el.dataset.kp.split('|'),key=kk(m,sr,b,KY());KP[key]=KP[key]||{};KP[key][k]=el.value.trim()===''?'':num(el.value)}if(el.dataset.tx){const [b,k]=el.dataset.tx.split('|'),m=f.m||CURM(),key=txk(m,b);TXM[key]=TXM[key]||JSON.parse(JSON.stringify(txGet(m,b)));TXM[key]={...TXM[key],[k]:el.value.split('\n').map(x=>x.trim()).filter(Boolean)};syncSoon()}});
 const EST=['Kế hoạch','Đang triển khai','Đã hoàn thành','Hủy'],KTT=['Quan tâm','Hẹn lái thử','Đã ký hợp đồng','Khách hàng cũ','Đối tác'];
 // Trạng thái tự tính: có kết quả nhưng sự kiện chưa qua ngày diễn ra thì là "Đang triển khai", chỉ "Đã hoàn thành" khi đã qua ngày (hoặc người dùng tự chọn trạng thái)
-const evEnd=l=>{const sp=evSpan(l);if(sp)return sp.e;const t=String(l.tg||''),y=ly(l),mt=/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/.exec(t);if(mt)return (mt[3]||y)+'-'+pad2(+mt[2])+'-'+pad2(+mt[1]);const m=+l.m||12;return y+'-'+pad2(m)+'-'+pad2(lastD(+y,m))},
+const evEnd=l=>{const sp=evSpan(l);if(sp)return sp.e;{const r=evDays(l);if(r&&r.e)return r.e}const t=String(l.tg||''),y=ly(l),mt=/(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?/.exec(t);if(mt)return (mt[3]||y)+'-'+pad2(+mt[2])+'-'+pad2(+mt[1]);const m=+l.m||12;return y+'-'+pad2(m)+'-'+pad2(lastD(+y,m))},
   evSt=l=>l.st||((l.kq&&(l.kq.q!==''||l.kq.hd!==''||(l.kq.ds||[]).length))?(evEnd(l)<new Date(Date.now()+7*36e5).toISOString().slice(0,10)?'Đã hoàn thành':'Đang triển khai'):'Kế hoạch');
 /* Marketing xem được sự kiện của nhau (chỉ xem): sự kiện ngoài phạm vi lấy từ bản tóm tắt evp (không có ngân sách, kết quả) */
 const EVA=()=>{const own=PL.filter(l=>l.hth===TT);if(me.r!=='marketing')return own;const ids=new Set(own.map(l=>String(l.id)));return own.concat(EVP.filter(e=>e&&e.hth===TT&&!ids.has(String(e.id))).map(e=>{const x={...e,m:+e.m,_ro:1,cty:+e.cty||0,pbh:+e.pbh||0,khqt:+e.khqt||0,kq:{q:e.kq&&e.kq.q!=null?e.kq.q:'',hd:e.kq&&e.kq.hd!=null?e.kq.hd:'',cp:'',ds:[]}};if(!x.st&&x.kqs)x.st=evEnd(x)<new Date(Date.now()+7*36e5).toISOString().slice(0,10)?'Đã hoàn thành':'Đang triển khai';return x}))},
@@ -3282,7 +3282,11 @@ function ciDlg(id){const d=$('#dlg2'),l=PL.find(x=>x.id===id)||evSrc().find(x=>S
 /* Sự kiện theo ngày (giống bảng giao hoa) */
 function evDays(l){const t=String(l.tg||'').replace(/\s+/g,' '),y0=ly(l)||SY(),iso=(y,m,d)=>{const x=new Date(Date.UTC(y,m-1,d));return x.getUTCMonth()===m-1&&x.getUTCDate()===d?x.toISOString().slice(0,10):null};
  const sp=evSpan(l);if(sp&&sp.k==='r')return sp;
- let r=/(\d{1,2})\s*(?:-|–|—|đến)\s*(\d{1,2})\s*\/\s*(\d{1,2})(?:\s*\/\s*(\d{4}))?/.exec(t);if(r){const y=+r[4]||y0,a=iso(y,+r[3],+r[1]),b=iso(y,+r[3],+r[2]);if(a&&b&&a<=b)return {s:a,e:b}}
+ /* khác tháng, có thể không ghi năm: "15/2-15/3", "25/12 - 5/1/2027" */
+ let r=/(\d{1,2})\s*\/\s*(\d{1,2})(?:\s*\/\s*(\d{4}))?\s*(?:-|–|—|đến|->)\s*(\d{1,2})\s*\/\s*(\d{1,2})(?:\s*\/\s*(\d{4}))?/.exec(t);
+ if(r){let ye=+r[6]||0,ys=+r[3]||0;if(!ys&&!ye)ys=y0;if(!ys)ys=(+r[2]>+r[5]?ye-1:ye);if(!ye)ye=(+r[5]<+r[2]?ys+1:ys);const a=iso(ys,+r[2],+r[1]),b=iso(ye,+r[5],Math.min(+r[4],lastD(ye,+r[5])));if(a&&b&&a<=b)return {s:a,e:b}}
+ r=/(\d{1,2}(?:\s*,\s*\d{1,2})+)\s*\/\s*(\d{1,2})(?:\s*\/\s*(\d{4}))?/.exec(t);if(r){const ds=r[1].split(',').map(x=>+x),y=+r[3]||y0,a=iso(y,+r[2],Math.min(...ds)),b=iso(y,+r[2],Math.max(...ds));if(a&&b)return {s:a,e:b}}
+ r=/(\d{1,2})\s*(?:-|–|—|đến)\s*(\d{1,2})\s*\/\s*(\d{1,2})(?:\s*\/\s*(\d{4}))?/.exec(t);if(r){const y=+r[4]||y0,a=iso(y,+r[3],+r[1]),b=iso(y,+r[3],Math.min(+r[2],lastD(y,+r[3])));if(a&&b&&a<=b)return {s:a,e:b}}
  r=/(?:^|[^\d])(\d{1,2})\s*\/\s*(\d{1,2})(?:\s*\/\s*(\d{4}))?(?!\d)/.exec(t);if(r){const y=+r[3]||y0,a=iso(y,+r[2],+r[1]);if(a)return {s:a,e:a}}
  return null}
 const evSee=t=>me.r==='marketing'||plOK(t),evBr=t=>evSee(t)&&(t==='THACO AUTO'||brand==='Tất cả thương hiệu'||(brand==='Tất cả xe du lịch'&&CARB.slice(0,5).includes(t))||(brand==='Tất cả xe thương mại'&&t==='Xe Tải Bus')||(brand==='Tất cả DVPT'&&(t==='DVPT DL'||t==='DVPT Tải Bus'))||tbOf(brand)===t);
