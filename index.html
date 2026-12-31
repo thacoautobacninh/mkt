@@ -143,7 +143,7 @@ const CURM=()=>new Date().getMonth()+1;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const NAV=[['cskh','Quản trị CSKH'],['task','Giao việc'],['leads','Quản lý Data'],['events','Quản trị sự kiện'],['gx','Giao xe'],['sign','Đề xuất'],['costs','Chi phí'],['demo','Xe demo'],['avp','Quản lý AVP'],['tt','Kế hoạch'],['docs','Tài liệu'],['policies','Quy trình - Quy định'],['users','Tài khoản']];
-const TOPS={task:['Việc của tôi','Tất cả việc','Kanban','Báo cáo','Lịch tháng'],cskh:['Khách hàng','Hoạt động CSKH'],leads:['Danh sách data','Phân bổ data','Báo cáo data','Trả lời fanpage'],events:[],gx:['Theo ngày','Lịch tháng','Danh sách'],team:[],docs:[],policies:[],sign:[],users:[],costs:['Nhập chi phí','Báo cáo chi phí'],demo:[],avp:['Bảng tồn kho','Thẻ kho — Xuất nhập tồn','Nợ chứng từ','Danh mục AVP','Đề nghị NSBH'],tt:['Kế hoạch hoạt động','Chỉ tiêu & nội dung','Tờ trình tháng','Tổng hợp các tháng']};
+const TOPS={task:['Việc của tôi','Tất cả việc','Kanban','Báo cáo','Lịch tháng'],cskh:['Khách hàng','Hoạt động CSKH'],leads:['Danh sách data','Phân bổ data','Báo cáo data','Trả lời fanpage'],events:[],gx:['Theo ngày','Lịch tháng','Danh sách'],team:[],docs:[],policies:[],sign:[],users:[],costs:['Nhập chi phí','Báo cáo chi phí','Chi phí được hỗ trợ'],demo:[],avp:['Bảng tồn kho','Thẻ kho — Xuất nhập tồn','Nợ chứng từ','Danh mục AVP','Đề nghị NSBH'],tt:['Kế hoạch hoạt động','Chỉ tiêu & nội dung','Tờ trình tháng','Tổng hợp các tháng']};
 let view='cskh',tab=0,f={},brand='Tất cả thương hiệu';const PC=['KIA','MAZDA','PEUGEOT','BMW','MINI','JEEP','RAM'],CV=['Xe Tải','Xe Bus'],DV=['DVPT xe Du lịch','DVPT xe Tải Bus'],ALL=[...PC,...CV,...DV],bm=t=>(!me||me.r==='admin'||myB().includes(t))&&(brand==='Tất cả thương hiệu'||brand===t||(brand==='Tất cả xe du lịch'&&PC.includes(t))||(brand==='Tất cả xe thương mại'&&CV.includes(t))||(brand==='Tất cả DVPT'&&DV.includes(t)));
 /* Dữ liệu mẫu */
 let customers=[
@@ -1532,9 +1532,76 @@ addEventListener('change',e=>{const t=e.target;if(!t.dataset||t.dataset.pdf===un
 addEventListener('toggle',e=>{if(e.target.id==='cbd')f.cbo=e.target.open;if(e.target.id==='lthd')f.ltho=e.target.open;if(e.target.id==='xthd')f.xtho=e.target.open},true);
 document.addEventListener('click',e=>{[['lthd','ltho'],['xthd','xtho']].forEach(([id,k])=>{const d=document.getElementById(id);if(d&&d.open&&!d.contains(e.target)){d.open=false;f[k]=false}})});
 function costExport(){const rows=CSL.map(c=>[c.ngay.split('-').reverse().join('/'),c.loai,c.nguoi,c.dd||'',c.ncc||'',c.nd||'',[...new Set(c.items.map(x=>x.hm))].join('; '),c.so,c.pb.filter(x=>me.r==='admin'||c.by===me.u||myB().includes(x.th)).map(x=>x.th+' · '+x.sr.replace('Showroom ','')+': '+x.tien).join('; '),okA(c)?'Đủ':'Chưa đủ',c.step>=chainOf(c).length?'Đã duyệt':'Chờ duyệt']);if(!rows.length)return toast('Không có khoản chi nào để xuất.');saveFile('Chi-phi-thang-'+(f.m||CURM())+((f.cb||[]).length?'-'+f.cb.join('-'):'')+'.csv',csvT([['Ngày','Loại','Người đề nghị','Đơn vị lập','Nhà cung cấp','Nội dung','Hạng mục','Số tiền','Phân bổ','Phân bổ đủ?','Duyệt'],...rows]))}
+/* ===== Chi phí được hỗ trợ: hãng, nhà cung cấp, đối tác… hỗ trợ cho hạng mục / sự kiện; phân bổ theo showroom - thương hiệu ===== */
+const HTRO=[],HTNG=['Hãng xe (THACO)','Nhà cung cấp','Ngân hàng / công ty tài chính','Công ty bảo hiểm','Đối tác khác'],HTHT=['Tiền','Hiện vật','Giảm giá / chiết khấu'];
+const htMine=p=>me.r==='admin'||myB().includes(p.th)||p.th==='THACO AUTO',
+ htVis=x=>me.r==='admin'||x.by===me.u||(x.pb||[]).some(p=>bmc(p.th)),
+ htRW=x=>me.r==='admin'||x.by===me.u||(me.r==='marketing'&&(x.pb||[]).every(p=>myB().includes(p.th))),
+ htEv=x=>x.ev?PL.find(l=>String(l.id)===String(x.ev)):null,
+ htFor=x=>{const l=htEv(x);return [x.muc||'',l?'Sự kiện: '+evNm(l)+' · '+(l.hieu||l.th)+' · '+srN(l.sr)+(l.tg?' · '+l.tg:''):''].filter(Boolean).join(' — ')},
+ htList=()=>{const m=f.m||CURM(),y=SY(),CB=Array.isArray(f.cb)?f.cb:[];return match(HTRO,x=>htVis(x)&&+String(x.ngay).slice(0,4)===y&&+String(x.ngay).slice(5,7)===m&&(!CB.length||(x.pb||[]).some(p=>CB.includes(p.th)))).sort((a,b)=>String(b.ngay).localeCompare(String(a.ngay))||b.id-a.id)},
+ htPb=x=>(x.pb||[]).filter(p=>(me.r==='admin'||x.by===me.u||myB().includes(p.th))&&(!(f.cb||[]).length||f.cb.includes(p.th)));
+function htV(){const m=f.m||CURM(),y=SY(),CB=Array.isArray(f.cb)?f.cb:[],L=htList(),P=L.flatMap(x=>htPb(x).map(p=>({...p,x}))),tot=P.reduce((a,p)=>a+(+p.tien||0),0),
+  yr=HTRO.filter(x=>htVis(x)&&+String(x.ngay).slice(0,4)===y&&+String(x.ngay).slice(5,7)<=m).flatMap(x=>htPb(x)).reduce((a,p)=>a+(+p.tien||0),0),
+  srs=[...new Set(P.map(p=>p.sr))].sort((a,b)=>SR.indexOf(a)-SR.indexOf(b)),ths=[...new Set(P.map(p=>p.th))].sort((a,b)=>(ALL.indexOf(a)<0?99:ALL.indexOf(a))-(ALL.indexOf(b)<0?99:ALL.indexOf(b))),
+  cell=(sr,th)=>P.filter(p=>(!sr||p.sr===sr)&&(!th||p.th===th)).reduce((a,p)=>a+(+p.tien||0),0),mn=v=>v?money(v):'—',
+  NG={};P.forEach(p=>{const k=p.x.nguon||'Khác';NG[k]=(NG[k]||0)+(+p.tien||0)});
+  return `<div class="bar"><span class="months">${MON(m)}</span>${cbSel(CB)}${CB.length?'<button class="btn" data-act="cbclr">Bỏ lọc</button>':''}<span class="sp"></span>${search('Tìm nguồn, nội dung…')}<button class="btn" data-act="htx">Xuất Excel</button><button class="btn pri" data-act="ht">+ Nhập chi phí được hỗ trợ</button></div>
+  <div class="stats">${stat('Số khoản được hỗ trợ',L.length)}${stat('Được hỗ trợ tháng '+m+'/'+y,money(tot)+' đ')}${stat('Lũy kế từ đầu năm',money(yr)+' đ','tháng 1 – '+m+'/'+y)}${Object.keys(NG).length?stat('Nguồn hỗ trợ nhiều nhất',esc(Object.entries(NG).sort((a,b)=>b[1]-a[1])[0][0]),money(Object.entries(NG).sort((a,b)=>b[1]-a[1])[0][1])+' đ'):''}</div>
+  ${P.length?`<div class="panel" style="margin:0 0 12px"><b>Tổng hợp tháng ${m}/${y} theo showroom và thương hiệu (đ)</b><div class="wrap" style="margin-top:6px"><table><tr><th>Showroom</th>${ths.map(t=>`<th style="text-align:right">${esc(t)}</th>`).join('')}<th style="text-align:right">Tổng</th></tr>
+   ${srs.map(sr=>`<tr><td>${esc(srN(sr))}</td>${ths.map(t=>`<td style="text-align:right">${mn(cell(sr,t))}</td>`).join('')}<td style="text-align:right"><b>${mn(cell(sr))}</b></td></tr>`).join('')}
+   <tr style="font-weight:700"><td>Tổng</td>${ths.map(t=>`<td style="text-align:right">${mn(cell(null,t))}</td>`).join('')}<td style="text-align:right">${mn(tot)}</td></tr></table></div>
+   <div class="legend" style="margin:6px 0 0">Theo nguồn: ${Object.entries(NG).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${esc(k)} <b>${money(v)} đ</b>`).join(' · ')}</div></div>`:''}
+  <div class="wrap"><table style="min-width:980px"><tr><th style="width:95px">Ngày</th><th>Nguồn hỗ trợ</th><th>Hỗ trợ cho</th><th>Showroom · Thương hiệu</th><th style="text-align:right">Số tiền</th><th></th></tr>
+  ${L.length?L.map(x=>{const pb=htPb(x),hid=(x.pb||[]).length-pb.length;return `<tr><td style="white-space:nowrap">${String(x.ngay).split('-').reverse().join('/')}</td><td><b>${esc(x.nguon||'')}</b>${x.dv?'<br>'+esc(x.dv):''}${x.ht&&x.ht!=='Tiền'?`<br><span class="tag">${esc(x.ht)}</span>`:''}</td><td style="white-space:normal;min-width:240px">${esc(htFor(x))}${x.nd?`<br><span style="color:var(--mut)">${esc(x.nd)}</span>`:''}${x.gc?`<br><span style="color:var(--mut);font-size:12px">Ghi chú: ${esc(x.gc)}</span>`:''}</td><td style="white-space:nowrap;font-size:13px">${pb.map(p=>`${esc(p.th)} · ${esc(srN(p.sr).replace('Showroom ',''))}: ${money(p.tien)}`).join('<br>')||'—'}${hid>0?`<br><span style="color:var(--mut);font-size:12px">+ ${hid} dòng thương hiệu khác</span>`:''}</td><td style="text-align:right;white-space:nowrap"><b>${money(pb.reduce((a,p)=>a+(+p.tien||0),0))}</b>${hid>0?`<br><span style="color:var(--mut);font-size:12px">/ ${money(x.so)}</span>`:''}</td><td style="white-space:nowrap">${htRW(x)?`<button class="btn sm" data-act="hte" data-v="${x.id}">Sửa</button> <button class="btn sm" data-act="htd" data-v="${x.id}">Xóa</button>`:''}</td></tr>`}).join(''):`<tr><td colspan="6" style="text-align:center;color:var(--mut);padding:18px">Chưa có chi phí được hỗ trợ trong tháng ${m}/${y}. Bấm “+ Nhập chi phí được hỗ trợ” để thêm.</td></tr>`}</table></div>
+  <p class="legend" style="margin-top:8px">Ghi các khoản được hãng, nhà cung cấp, đối tác… hỗ trợ (tiền, hiện vật, chiết khấu) cho hạng mục hoặc sự kiện cụ thể; phân bổ theo showroom và thương hiệu giống phần nhập chi phí. Hiện vật / chiết khấu ghi theo giá trị quy ra tiền.</p>`}
+function htForm(id){const d=$('#dlg2');d.style.width='min(680px,94vw)';const old=id?HTRO.find(x=>x.id===id):null,o=old||{},allowed=[...(me.r==='admin'?ALL:ALL.filter(b=>myB().includes(b)||(old&&(old.pb||[]).some(x=>x.th===b)))),'THACO AUTO'];
+  if(old&&!htRW(old))return toast('Bạn chỉ xem được khoản này (có thương hiệu người khác phụ trách).');
+  let pb=old?(old.pb||[]).map(x=>({...x})):[{sr:SRR()[0],th:allowed[0]||ALL[0],tien:0}];
+  const L=(l,h)=>`<label>${l}</label>${h}`,op=(a,v)=>a.map(x=>`<option${x===v?' selected':''}>${esc(x)}</option>`).join(''),V=k=>esc(o[k]??''),
+   ngs=[...new Set([...HTNG,...HTRO.map(x=>x.nguon).filter(Boolean)])],dvs=[...new Set([...HTRO.map(x=>x.dv).filter(Boolean),...NCC.map(r=>Array.isArray(r)?r[0]:'').filter(Boolean)])].slice(0,400),
+   evO=dt=>{const y=+dt.slice(0,4),m=+dt.slice(5,7),A=PL.filter(l=>l.hth===TT&&ly(l)===y&&Math.abs(+l.m-m)<=1).sort((a,b)=>(+a.m)-(+b.m)),cur=o.ev?PL.find(l=>String(l.id)===String(o.ev)):null;if(cur&&!A.includes(cur))A.unshift(cur);
+     return `<option value="">— Không gắn sự kiện —</option>`+A.map(l=>`<option value="${l.id}"${String(o.ev)===String(l.id)?' selected':''}>T${l.m} · ${esc(evNm(l).slice(0,70))} · ${esc(l.hieu||l.th)} · ${esc(srN(l.sr).replace('Showroom ',''))}${l.tg?' · '+esc(l.tg):''}</option>`).join('')};
+  const dt0=o.ngay||new Date(Date.now()+7*36e5).toISOString().slice(0,10);
+  d.innerHTML=`<h3 style="margin:0 0 6px">${old?'Sửa chi phí được hỗ trợ':'Nhập chi phí được hỗ trợ'}</h3><div style="display:grid;grid-template-columns:1fr 1fr;gap:0 12px">
+  <div>${L('Ngày nhận hỗ trợ','<input id="h_ngay" type="date" value="'+dt0+'">')}</div><div>${L('Hình thức','<select id="h_ht">'+op(HTHT,o.ht||'Tiền')+'</select>')}</div>
+  <div>${L('Nguồn hỗ trợ <span style="color:var(--badt)">*</span>','<input id="h_ng" list="h_ngl" placeholder="Hãng, nhà cung cấp, ngân hàng…" value="'+V('nguon')+'" autocomplete="off"><datalist id="h_ngl">'+ngs.map(x=>`<option value="${esc(x)}">`).join('')+'</datalist>')}</div>
+  <div>${L('Đơn vị hỗ trợ cụ thể','<input id="h_dv" list="h_dvl" placeholder="Tên hãng / công ty (nếu có)" value="'+V('dv')+'" autocomplete="off"><datalist id="h_dvl">'+dvs.map(x=>`<option value="${esc(x)}">`).join('')+'</datalist>')}</div>
+  <div style="grid-column:1/3">${L('Hỗ trợ cho hạng mục <span style="color:var(--badt)">*</span>','<input id="h_muc" list="h_hml" placeholder="Gõ để tìm hạng mục (vd Chi phí tổ chức sự kiện, Quảng cáo Internet…)" value="'+V('muc')+'" autocomplete="off"><datalist id="h_hml">'+HM.map(k=>`<option value="${esc(k)}">`).join('')+'</datalist>')}</div>
+  <div style="grid-column:1/3">${L('Sự kiện được hỗ trợ (nếu có)','<select id="h_ev">'+evO(dt0)+'</select>')}</div>
+  <div style="grid-column:1/3">${L('Nội dung hỗ trợ','<input id="h_nd" placeholder="Vd: Hãng hỗ trợ 50% chi phí quà tặng lái thử" value="'+V('nd')+'">')}</div>
+  <div>${L('Tổng giá trị được hỗ trợ (đ) <span style="color:var(--badt)">*</span>','<input id="h_so" class="money" inputmode="numeric" value="'+(o.so?money(o.so):'')+'">')}</div><div>${L('Ghi chú','<input id="h_gc" value="'+V('gc')+'">')}</div></div>
+  <label style="margin-top:10px">Phân bổ theo showroom và thương hiệu (số tiền)</label><div id="h_pbr"></div>
+  <div class="bar" style="margin:4px 0"><button class="btn" id="h_pba" type="button">+ Thêm dòng</button><button class="btn" id="h_pbe" type="button">Chia đều</button><b id="h_pbt"></b></div>
+  <p id="h_err" style="color:var(--badt);margin:4px 0 0"></p>
+  <div class="bar" style="margin:12px 0 0;justify-content:flex-end"><button class="btn" id="h_x" type="button">Hủy</button><button class="btn pri" id="h_ok" type="button">Lưu</button></div>`;
+  const so=()=>num($('#h_so').value);let lastT=so();
+  const sum=()=>{if(pb.length===1&&(!+pb[0].tien||+pb[0].tien===lastT)&&+pb[0].tien!==so()){pb[0].tien=so();const e=document.querySelector('#h_pbr input[data-q="tien"]');if(e)e.value=pb[0].tien?money(pb[0].tien):''}lastT=so();
+    const t=so(),a=pb.reduce((x,p)=>x+(+p.tien||0),0),df=t-a,el=$('#h_pbt');el.textContent=`Đã phân bổ ${money(a)} / ${money(t)} đ`+(t>0&&df===0?' — đủ':df>0?` — còn thiếu ${money(df)} đ`:df<0?` — thừa ${money(-df)} đ`:'');el.style.color=t>0&&df===0?'var(--okt)':'var(--badt)'};
+  const draw=()=>{$('#h_pbr').innerHTML=pb.map((x,j)=>`<div class="bar" style="margin:0 0 4px;flex-wrap:nowrap"><select data-j="${j}" data-q="sr" style="flex:1;min-width:0">${op(SRR(),x.sr)}</select><select data-j="${j}" data-q="th" style="flex:1;min-width:0">${op([...allowed,...(allowed.includes(x.th)?[]:[x.th])],x.th)}</select><input class="money" inputmode="numeric" data-j="${j}" data-q="tien" value="${x.tien?money(x.tien):''}" style="width:140px;min-width:0"><button class="btn" type="button" data-hx="${j}">✕</button></div>`).join('');
+    $('#h_pbr').querySelectorAll('[data-q]').forEach(el=>{el.oninput=el.onchange=()=>{const x=pb[+el.dataset.j];x[el.dataset.q]=el.dataset.q==='tien'?num(el.value):el.value;sum()}});
+    $('#h_pbr').querySelectorAll('[data-hx]').forEach(b=>b.onclick=()=>{pb.splice(+b.dataset.hx,1);if(!pb.length)pb.push({sr:SRR()[0],th:allowed[0],tien:0});draw()});sum()};
+  draw();$('#h_so').addEventListener('input',sum);
+  $('#h_ngay').onchange=()=>{const v=$('#h_ngay').value;if(v){o.ev=$('#h_ev').value;$('#h_ev').innerHTML=evO(v)}};
+  $('#h_ev').onchange=()=>{const l=PL.find(x=>String(x.id)===$('#h_ev').value);if(!l)return;if(!$('#h_muc').value.trim())$('#h_muc').value=HM.find(k=>/sự kiện/i.test(k))||'';if(pb.length===1&&!+pb[0].tien&&!so()){pb[0].sr=srR(l.sr)===CTY?pb[0].sr:(SRR().includes(srR(l.sr))?srR(l.sr):pb[0].sr);if(allowed.includes(l.th))pb[0].th=l.th;draw()}};
+  $('#h_pba').onclick=()=>{const a=pb.reduce((x,p)=>x+(+p.tien||0),0);pb.push({sr:pb[pb.length-1].sr,th:allowed[0],tien:Math.max(0,so()-a)});draw()};
+  $('#h_pbe').onclick=()=>{const t=so(),n=pb.length,b=Math.floor(t/n);pb.forEach((x,i)=>x.tien=i===n-1?t-b*(n-1):b);draw()};
+  $('#h_x').onclick=()=>d.close();
+  $('#h_ok').onclick=async()=>{const e=$('#h_err'),ngay=$('#h_ngay').value,nguon=$('#h_ng').value.trim(),muc=$('#h_muc').value.trim(),t=so(),a=pb.reduce((x,p)=>x+(+p.tien||0),0);
+    if(!ngay)return e.textContent='Chọn ngày.';if(!nguon)return e.textContent='Nhập nguồn hỗ trợ.';if(!muc&&!$('#h_ev').value)return e.textContent='Nhập hạng mục hoặc chọn sự kiện được hỗ trợ.';if(!(t>0))return e.textContent='Nhập tổng giá trị được hỗ trợ.';
+    if(pb.some(p=>!(+p.tien>0)))return e.textContent='Mỗi dòng phân bổ cần có số tiền (xóa dòng thừa).';if(a!==t)return e.textContent=`Phân bổ (${money(a)} đ) chưa khớp tổng giá trị (${money(t)} đ).`;
+    const rec={ngay,ht:$('#h_ht').value,nguon,dv:$('#h_dv').value.trim(),muc,ev:$('#h_ev').value?+$('#h_ev').value:'',nd:$('#h_nd').value.trim(),so:t,gc:$('#h_gc').value.trim(),pb:pb.map(p=>({sr:p.sr,th:p.th,tien:+p.tien}))};
+    if(old){Object.assign(old,rec);d.close();f.m=+ngay.slice(5,7);f.yr=+ngay.slice(0,4);return render()}
+    let nid=mxId(HTRO)+1;$('#h_ok').disabled=true;try{nid=await srvId('htro',1,nid)}catch(er){$('#h_ok').disabled=false;return e.textContent='Không lấy được số mới (kiểm tra mạng) – bấm Lưu lại.'}
+    HTRO.unshift({id:nid,...rec,by:me.u,tao:new Date().toISOString()});d.close();f.m=+ngay.slice(5,7);f.yr=+ngay.slice(0,4);render()};
+  d.showModal()}
+function htDel(id){const x=HTRO.find(r=>r.id===id);if(!x||!htRW(x))return;if(!confirm(`Xóa khoản được hỗ trợ ${money(x.so)} đ từ “${x.nguon}” (${String(x.ngay).split('-').reverse().join('/')})?`))return;const i=HTRO.indexOf(x);HTRO.splice(i,1);render()}
+function htExport(){const L=htList();if(!L.length)return toast('Không có khoản nào để xuất.');const rows=[];L.forEach(x=>htPb(x).forEach(p=>rows.push([String(x.ngay).split('-').reverse().join('/'),x.nguon||'',x.dv||'',x.ht||'Tiền',x.muc||'',(htEv(x)?evNm(htEv(x)):''),x.nd||'',srN(p.sr),p.th,p.tien,x.so,x.gc||''])));
+  saveFile('Chi-phi-duoc-ho-tro-thang-'+(f.m||CURM())+'-'+SY()+'.csv',csvT([['Ngày','Nguồn hỗ trợ','Đơn vị hỗ trợ','Hình thức','Hạng mục','Sự kiện','Nội dung','Showroom','Thương hiệu','Số tiền phân bổ','Tổng khoản','Ghi chú'],...rows]))}
 function costsV(){
   if(!window._pdfPre&&SBON){window._pdfPre=1;setTimeout(()=>loadJs(PDFJS+'pdf.min.js').catch(()=>{window._pdfPre=0}),1500)}
   if(tab==1)return reportV();
+  if(tab==2)return htV();
   const m=f.m||CURM(),CB=Array.isArray(f.cb)?f.cb:[],list=match(costs,c=>cY(c)&&+c.ngay.slice(5,7)===m&&cvis(c)&&(!CB.length||c.pb.some(x=>CB.includes(x.th)))),S=k=>list.reduce((a,c)=>a+k(c),0),cbT=c=>c.pb.filter(x=>CB.includes(x.th)).reduce((a,x)=>a+x.tien,0);CSL.length=0;list.forEach(c=>CSL.push(c));
   const st=c=>c.step>=chainOf(c).length?tag('Đã duyệt','ok'):tag('Chờ '+PPL[chainOf(c)[c.step]][0],'warn'),pt=c=>okA(c)?tag('Phân bổ đủ','ok'):tag((diff(c)>0?'Thiếu ':'Thừa ')+money(Math.abs(diff(c)))+' đ','bad');
   return `<div class="bar"><span class="months">${MON(m)}</span>${cbSel(CB)}${CB.length?'<button class="btn" data-act="cbclr">Bỏ lọc</button>':''}<span class="sp"></span>${search('Tìm nhà cung cấp, nội dung…')}<button class="btn" data-act="cstx">Xuất Excel</button><button class="btn pri" data-act="cost">+ Nhập chi phí</button></div>
@@ -3914,6 +3981,10 @@ addEventListener('click',e=>{
   if(b.dataset.act==='lthclr'){delete f.lth;delete f.ldx;f.ltho=1;return render()}
   if(b.dataset.act==='tcclr'){f.tcf={};f.pg=1;return render()}
   if(b.dataset.act==='cstx')return costExport();
+  if(b.dataset.act==='ht')return htForm();
+  if(b.dataset.act==='hte')return htForm(+b.dataset.v);
+  if(b.dataset.act==='htd')return htDel(+b.dataset.v);
+  if(b.dataset.act==='htx')return htExport();
   if(b.dataset.act==='xdx')return xdExport();
   if(b.dataset.gxe)return gxForm(b.dataset.gxe);
   if(b.dataset.gxph)return gxPhoto(b.dataset.gxph);
@@ -4236,6 +4307,7 @@ const nccK=r=>'n_'+String((r[0]||'')+'|'+(r[1]||'')).toUpperCase().replace(/\s+/
 const COLS={
  lead:{g:()=>LD,front:1,ex:['id'],meta:l=>{const t=tvOf(l.tv)||{};return {...(ldPre(l)?{old:'1'}:{}),th:l.th?[l.th]:[],tv:l.tv||'',sr:t.sr||srN(l.dv),ph:t.ph||(l.tv?'':l.cho||''),tn:t.n||'',em:tvEm(t)}},post:()=>LD.forEach((l,i)=>l.id=i)},
  cust:{g:()=>customers,meta:c=>{const t=tvOf(c.tv)||{};return {th:c.th?[c.th]:[],tv:c.tv||'',sr:t.sr||c.sr||srN(c.dv),ph:t.ph||''}},uk:'ma',gen:a=>{let n=a.length+1;const s=new Set(a.map(x=>x.ma));while(s.has('KH'+padN(n,3)))n++;return 'KH'+padN(n,3)}},
+ htro:{g:()=>HTRO,front:1,meta:x=>({th:[...new Set((x.pb||[]).map(p=>p.th).filter(Boolean))],srs:[...new Set((x.pb||[]).map(p=>srN(p.sr)).filter(Boolean))],by:x.by||''}),uk:'id',gen:a=>mxId(a)+1},
  cost:{g:()=>costs,front:1,meta:c=>({th:[...new Set((c.pb||[]).map(x=>x.th).filter(Boolean))],srs:[...new Set((c.pb||[]).map(x=>srN(x.sr)).concat(srN(c.dd)).filter(Boolean))],by:c.by||''}),uk:'id',gen:a=>mxId(a)+1},
  plan:{g:()=>PL,meta:l=>({th:l.th?[l.th]:[],sr:srN(l.sr)}),uk:'id',gen:a=>mxId(a)+1,post:()=>{PL.forEach(l=>{if(l.th==='Xe QSD'&&l.hieu&&tbOf(l.hieu)!=='Xe QSD')l.th=tbOf(l.hieu)});plId=Math.max(plId,mxId(PL)+1)}},
  sign:{g:()=>signs,front:1,meta:s=>({th:s.th?[s.th]:[],by:s.by||'',srs:s.srs||[]}),uk:'ma',gen:a=>'TK-'+padN(Math.max(0,...a.map(x=>+String(x.ma).replace(/\D/g,'')||0))+1,4)},
@@ -4262,7 +4334,7 @@ const selBusy=()=>{try{const s=getSelection();if(!s||s.isCollapsed||!String(s).t
 const busyUI=()=>!!document.querySelector('dialog[open]')||selBusy()||(/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')&&Date.now()-lastKey<4000);
 function synStat(msg,bad){const w=$('#who');if(!w)return;let s=$('#syn');if(!s){s=document.createElement('span');s.id='syn';s.style.cssText='margin-left:10px;font-size:12px';w.after(s)}
  s.style.color=bad?'#fecaca':'inherit';s.style.opacity=bad?1:.85;s.textContent=msg||(SYN.on?'● Đã đồng bộ '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'')}
-function resetData(){TASKS.length=0;AVPI.length=0;AVPX.length=0;AVPG.length=0;CAMP.length=0;NCC.length=0;LD.length=0;customers.length=0;costs.length=0;PL.length=0;EVP.length=0;DDP.length=0;EVK.length=0;ADS.length=0;signs.length=0;events.length=0;LIB.pol.length=0;LIB.doc.length=0;KP={};INV={};plId=1;libId=1;Object.keys(DX).forEach(k=>delete DX[k]);Object.assign(DX,JSON.parse(JSON.stringify(DX0)));for(const c in COLS){SN[c]=new Map();VER[c]=new Map()}}
+function resetData(){TASKS.length=0;HTRO.length=0;AVPI.length=0;AVPX.length=0;AVPG.length=0;CAMP.length=0;NCC.length=0;LD.length=0;customers.length=0;costs.length=0;PL.length=0;EVP.length=0;DDP.length=0;EVK.length=0;ADS.length=0;signs.length=0;events.length=0;LIB.pol.length=0;LIB.doc.length=0;KP={};INV={};plId=1;libId=1;Object.keys(DX).forEach(k=>delete DX[k]);Object.assign(DX,JSON.parse(JSON.stringify(DX0)));for(const c in COLS){SN[c]=new Map();VER[c]=new Map()}}
 function removeLocal(c,k){const col=COLS[c];if(col.rm)col.rm(k);else{const a=col.g(),i=a.findIndex(r=>r._k===k);if(i>=0)a.splice(i,1)}VER[c].delete(k);SN[c].delete(k);col.post&&col.post()}
 function dedupe(){for(const c in COLS){const col=COLS[c];if(!col.uk)continue;const a=col.g(),V=VER[c],seen=new Set();a.forEach(r=>{if(V.has(r._k))seen.add(String(r[col.uk]))});
  a.forEach(r=>{if(V.has(r._k))return;const v=String(r[col.uk]);if(!v||v==='undefined'||seen.has(v))r[col.uk]=col.gen(a);seen.add(String(r[col.uk]))})}}
